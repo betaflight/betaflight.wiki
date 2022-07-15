@@ -125,8 +125,9 @@ And restore your saved files (or use git stash pop)
 ## Squash your commits
 
 From the project folder you can use somethink like: https://www.scraggo.com/how-to-squash-commits.
-Note the number of commits in your PR.
+Note the number of commits in your PR. You can a commit count for a revision (HEAD, master, a commit hash):
 
+    git rev-list --count <revision>
     git rebase -i HEAD~17
 
 - You should see a list of commits, each commit starting with the word “pick”.
