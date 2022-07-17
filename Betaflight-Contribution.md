@@ -187,4 +187,5 @@ You will build and test it, and tell git if the commit was good or bad.
 
 ## Links
 
+https://ohshitgit.com/
 https://devconnected.com/how-to-remove-files-from-git-commit/
