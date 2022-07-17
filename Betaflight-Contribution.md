@@ -185,7 +185,8 @@ Build and make sure it fails
 Then git will automatically bisects commits between the two versions, checks out a new bisecting commit.
 You will build and test it, and tell git if the commit was good or bad.
 
-## Links
+## Further reading
 
 https://ohshitgit.com/
+
 https://devconnected.com/how-to-remove-files-from-git-commit/
