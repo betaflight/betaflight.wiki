@@ -52,7 +52,7 @@
  - [Changes to the LED_STRIP functionality in 3.2](LED-Strip-functionality)
  - [Flight Controller / Gyro Orientation](Flight-Controller-Gyro-Orientation)
  - [GPS Rescue mode for 4.4](GPS-rescue-mode-44)
- - [GPS Rescue mode for 4.1 to 4.3](GPS-rescue-mode-41)
+ - [GPS Rescue mode for 4.1 to 4.3](GPS-rescue-mode-for-4.1-4.3)
  - [Launch Control](Launch-Control)
  - [LED_STRIP Setup](https://github.com/betaflight/betaflight/blob/master/docs/LedStrip.md)
  - [Mass Storage Device (MSC) Support](Mass-Storage-Device-(MSC)-Support)
