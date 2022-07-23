@@ -71,11 +71,11 @@ If a compass (mag) is available, and if it has been properly calibrated, and the
 
 - Think carefully about configuring the `GPS_SET_HOME_POINT_ONCE` option. Resetting the home point on every new arm is OK for testing and normal use.  Each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  If your craft disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to not arm until you are sure you have a solid home position estimate.  If you are just flicking the arm switch, impatiently, in a hurry to take off as soon as you can, it is unlikely that you will have an accurate home position to return to.  Be patient when using the first arm only method.
 
-- The **Stage 1 Failsafe configuration is very important**, and the defaults must be changed.  There are two ways to do this.
+- The **Stage 1 Failsafe configuration is very important**,  The defaults are not suitable.  Choose either:
  
-**Hold all values**: Configure stage 1 to hold all current channel values, including holding throttle, on signal loss.  A transient dropout of less than Stage 1 duration will let the craft keep flying straight, or at whatever values it had just before the signal loss.  For long-range cruising this keeps the flight smooth during brief dropouts.  The pilot must monitor the Rx link in the OSD or they may not realise they getting dropouts.  
+- **Hold last values**: Configure stage 1 to hold all current channel values, including holding throttle, on signal loss.  A transient dropout of less than Stage 1 duration will let the craft keep flying straight, or at whatever values it had just before the signal loss.  For long-range cruising this keeps the flight smooth during brief dropouts.  The pilot must monitor the Rx link in the OSD or they may not realise they getting dropouts.  
 
-**Enable Level mode, hover and centre the sticks**: Probably the safer option.  We enable Level Mode on an aux channel, centre pitch, roll and yaw values, and set throttle to a value that will make the quad climb.  This will provide the cleanest initiation of the Rescue process. 
+- **Enable Level mode, hover and centre the sticks**: Probably the safer option.  We enable Level Mode on an aux channel, centre pitch, roll and yaw values, and set throttle to a value that will make the quad climb.  This will provide the cleanest initiation of the Rescue process. 
 
 - Without a compass, the quad 'sets' the heading of the quad to the direction of travel over ground from data provided by the GPS.  **The craft must be travelling at least 2m/s, in clean forward flight, for at least several seconds, for its attitude to be correctly adjusted by the GPS data.**  It's important fly straight and fast this before testing GPS Rescue at close range, or the IMU may be confused about the direction home.  Do not set a return velocity under 2m/s or the quad may not return accurately, since the craft more than that return speed to update the IMU heading during the rescue.
 
@@ -85,7 +85,7 @@ If a compass (mag) is available, and if it has been properly calibrated, and the
 
 The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RESCUE_ALT_BUFFER` values, determine the altitude for the flight home, as follows:
 
-| `GPS_RESCUE_ALT_MODE` | Notes |
+| GPS_RESCUE_ALT_MODE | Notes |
 | --- | ----------- |
 | `MAX_ALT` | The default.  Craft will climb to the highest altitude attained in the flight, plus `GPS_RESCUE_ALT_BUFFER` in metres. Useful when the pilot climbs over the highest objects in the flight path before risking the failsafe. |  
 | `FIXED_ALT` | Craft will climb to the height configured by the `GPS_RESCUE_INITIAL_ALT` value in metres. Useful if flying low around trees or buildings, when set to a height that will clear them. |
