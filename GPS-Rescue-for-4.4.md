@@ -35,15 +35,15 @@ Level mode must be configured and the craft must hover steady and level.
 
 ## Known issues
 
-- Heading may occasionally be incorrect right at the start, and take several seconds of flying time to point to home.  This happens when the IMU has not had enough clean forward flight time to get enough GPS data to correctly determine the attitude of the quad in the lead to the rescue initiation.
-- Sometimes, after a rescue, Level mode may acquire a fixed offset that is only cleared by a power cycle.  
+- Heading may occasionally be very wrong, right at the start.  Sometimes it takes several seconds to point directly to home.  This seems to happen if there hasn't recently been enough clean forward flight time for the IMU to correctly determine the heading of the quad from the GPS data alone.  
+- Sometimes, after a rescue, or perhaps during a rescue, Level mode may acquire a fixed offset that is only cleared by a power cycle.  The cause of this is unknown.  
 - GPS units configured to use NMEA often update only once per second, or even slower.  This makes GPS Rescue very jerky, and almost unusuable. It's better to use UBlox, which by default return data regularly at 5 times a second.
-- SBAS mode may cause problems with reliable GPS data, try turning SBAS mode to off if you have problems with SBAS on.
-- The flight home will not be 'smooth', but will 'step' with each new GPS data point.
+- SBAS mode may cause problems with reliable GPS data; if so, try turning SBAS mode off.
+- The flight home has visible 'steps' in pitch with each new GPS data point.
 
 ## Hardware requirements
 
-- A properly trimmed accelerometer with known hover throttle values
+- A properly trimmed accelerometer and known hover throttle values
 - A working GPS module.  Modern UBlox units work best.  
 
 Use `set GPS_PROVIDER = GPS_UBLOX` to enable Ublox instead the default NMEA, assuming your GPS module supports UBLox.  NMEA is too slow.
