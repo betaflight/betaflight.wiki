@@ -42,8 +42,11 @@ Logging is very useful to check rescue performance, sensor data quality, and to 
 
 ## Hardware requirements
 
-GPS Rescue basically requires a working GPS module only.  Modern Ublox units work best.
-If a baro is present, activating it may improve IMU altitude estimations.
+- A properly trimmed accelerometer with known hover throttle values
+- A working GPS module only.  Modern Ublox units work best.
+
+If a baro is present, it may improve IMU altitude estimations.  Be sure to put soft foam over it to prevent wind noise from messing with the readings.
+
 If a compass (mag) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.
 
 ## Important setup notes:
