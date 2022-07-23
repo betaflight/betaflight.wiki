@@ -8,10 +8,10 @@ When activated, the craft should:
 - enable level mode
 - climb to a defined altitude at a set rate, 
 - turn and point towards home, 
-- fly the towards home at a set velocity,
-- descend at a set rate once inside a set distance from home,
+- fly towards home at the set velocity,
+- when close enough, descend at the set rate,
 - reduce forward velocity as it approaches home
-- enable impact detection when below a set landing altitude
+- enable impact detection when below the set landing altitude
 - automatically disarm on touching down
 
 Typical applications include
