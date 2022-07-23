@@ -140,44 +140,45 @@ If a compass (mag) is available, and if it has been properly calibrated, and the
 
 Sanity checks monitor the rescue.  They do this for both switch-induced, and real loss, GPS Rescues.  They are last ditch responses to a failure of the rescue process.  They validate that:
 
-- the craft is inside the minimum distance at the start of the rescue (enters landing mode)
-- the satellite count is OK at the start of the rescue (check fails immediately if too low)
-- the satellite count stays OK during the rescue (up/down counter each second, check fails after net 10s)
-- during the climb phase, the quad is not stuck in a tree (up/down counter, check fails after 10s of failure to climb at least half the set rate each second)
-- during the `FLY_HOME` phase, that velocity to home is at least half the set velocity during the fly home phase (up/down counter each second, check fails after 20s)
-- during the `LANDING` phase and descent phase, that the descent rate is at least half the set descent rate (up/down counter each second, check fails after 10s) 
+- the craft is outside the minimum distance at the start of the rescue
+- satellite count is OK at the start of the rescue
+- the satellite count stays OK during the rescue
+- during the `ASCEND` phase, the quad is not stuck in a tree or otherwise can't climb
+- during the `FLY_HOME` phase, that velocity to home is at least half the set velocity during the fly home phase
+- during the `LANDING` phase and descent phase, that the descent rate is at least half the set descent rate (not stuck in a tree)
 
-If any sanity check fails, the craft cannot complete the rescue successfully.  It either has no idea where to go, or is already going in the wrong direction, or should not attempt to fly home.  After some reasonable time, the craft should be disarmed so that it will fall without travelling too far or climbing too high, and so that it falls without the levelling mode and motors active, to avoid injury to people or property below.
+If any sanity check fails, the craft cannot complete the rescue successfully.  It either has no idea where to go, or is already going in the wrong direction, or is stuck.  After some reasonable time, the craft should be disarmed so that it will fall without travelling too far or climbing too high, or not flatten the battery or burn the motors.  If not stuck, it will fall without the levelling mode and motors active, to avoid injury to people or property below.
 
-Sanity checks do not cover every failure possibility.  There is no check on altitude during the fly home phase, for example. If sanity checks are too aggressive, they can cause false or premature termination of the rescue, leading to an unnecessary disarm and crash.  It is very difficult to find the right balance.
+Sanity checks do not cover every failure possibility.  There is no check on absolute altitude during the fly home phase, for example. If sanity checks are too aggressive, they can cause false or premature termination of the rescue, leading to an unnecessary disarm and crash.  It is very difficult to find the right balance.
 
-Note that 'performance based' sanity checks rely on GPS data.  Loss of GPS data, or false or erratic data, may not only send the craft the wrong way (without us having any way of knowing that), it may also falsely trigger a sanity check, or may prevent sanity checks from identifying a failure.
+Note that 'performance based' sanity checks rely on GPS data.  False or erratic data may not only send the craft the wrong way (without us having any way of knowing), it may also falsely trigger a sanity check, or may prevent sanity checks from identifying a true failure.
 
-The outcome of a sanity check failure due to signal loss will inevitably be a disarm at some point, to prevent indefinite flyaways.  For switch-induced failsafe, sanity checks may be relaxed or not actioned, since the pilot should be able to reverse the switch at any time.
+A sanity check failure due to signal loss will inevitably be a disarm the craft, to prevent indefinite flyaways.  For switch-induced failsafe, sanity checks have an extra delay period, to allow the pilot time to reverse the switch.
 
 There are three sanity check modes:
-- `RESCUE_SANITY_ON` - strong sanity check behaviour, whether the rescue was stick initiated or due to real signal loss 
-- `RESCUE_SANITY_FS_ONLY`- strong sanity checks behaviour only for true RC link loss.  For stick induced rescues, additional time is available to reverse the switch.
-- `RESCUE_SANITY_OFF` - essential sanity checks remain active after a delay period.  Intended for testing only.  It does not not really turn "all checks off".
+- `RESCUE_SANITY_ON` - this gives the strongest sanity check behaviour, and does the same thing if the rescue was stick initiated or due to real signal loss 
+- `RESCUE_SANITY_FS_ONLY`- this is the default, giving strong sanity check behaviour for true RC link loss, and additional time to reverse the switch for switch-induced failsafe.
+- `RESCUE_SANITY_OFF` - this is intended for testing only.  It does not not really turn "all checks off" anymore.  The quad will still disarm, but after an extra delay period. 
 
-Where a sanity check has a time element, eg 10s, a cumulative up/down counter is used.  Starting from zero, every second the value is 'bad' the counter increases by 1, every second it is 'good', the counter decreases by 1.  Once the accumulator reaches the sanity check time-out, the sanity check fails.
+For sanity checks with a time element, we use a cumulative up/down counter.  Starting from zero, the counter increases by 1 every second the value is 'bad', and decreases by 1 every second it is 'good'.  Once the accumulator reaches the sanity check time-out, the sanity check fails.
 
-Wh
 
-This table explains the currently implemented sanity checks
+This table explains the currently implemented sanity checks. 
 
-|  Mode  |  Notes  |
-| ------------- | ------------ | 
-| No Home Fix on initiation | Immediate disarm | `Do Nothing` for 10s then disarm | Usually it is impossible to arm (ie, cannot take off) with no home fix. With `RESCUE_SANITY_OFF`, the craft can arm, but will disarm 10s after failure to initialise. |
-| Initiate inside min DTH | immediately enters landing mode  | immediately enters landing mode | Craft should slowly land itself and disarm on impact |
-| GPS hardware failure | immediate disarm  | immediately enters landing mode | Craft should slowly land itself and disarm on impact |
-| Climb Phase failure | wait 10s then disarm | wait 10s then disarm | climb rate less than half the set rate |
-| Low Sats mid-flight | wait 10s then disarm | wait 10s then `Do Nothing` for 10s then disarm | sat count less than half the GPS Rescue minimum number |
-| FlyHome failure | 20s then disarm | 20s then Do Nothing for 10s | Accumulated failure to maintain at at least half the set velocity to home. NB I think 20s is too long!  A quad can go a long way in 20s. |
-| Landing Phase failure | 10s then disarm | 10s then disarm | descend rate less than half the set rate  |
+|  Mode  |  `SANITY_ON`, or true failsafe in `SANITY_FS_ONLY`  | Stick induced `SANITY_FS_ONLY`, or `SANITY_OFF`  |  Notes  |
+| ------------- | ------------ | ------------- | ------------ | 
+
+| No Home Fix on initiation | Immediate disarm | `Do_Nothing`* for 10s then disarm | Usually it is impossible to arm with no home fix**. |
+| Initiate inside min DTH | immediately enters landing mode  | immediately enters landing mode | Craft should slowly land itself and disarm on touch-down |
+| GPS hardware failure | immediate disarm  | disarm after 10s | Should never occur mid-flight |
+| Initiate but in crash recovery mode | immediate disarm | disarm after 10s | GPS Rescue cannot function while in crash recovery mode |
+| Climb Phase failure | disarm after 10s | disarm after 10s | climb rate less than half the set rate for cumulative 10s |
+| Low Sats | disarm after 10s | count 10s, `Do Nothing` for 10s, then disarm | sat count less than half the GPS Rescue minimum number |
+| FlyHome failure | 20s then disarm | count 20s, `Do Nothing` for 10s | can't maintain at at least half the set velocity in the direction of home for cumulative 20s. |
+| Landing Phase failure | 10s then disarm | 10s then disarm | descend rate less than half the set rate for cumulative 10s |
 
 * 'Do Nothing' centres sticks and hovers to give the user time to reverse the failsafe switch, if used.
-
+** In `SANITY_OFF` mode, the craft can be armed with no home fix, but the rescue will fail, and the craft will disarm and crash after 10s of hovering, whenever the pilot attempts to enable a GPS Rescue.
 
 
 The 4.4 default is `RESCUE_SANITY_FS_ONLY`.  In this mode, only true failsafe will if the switch is activated, the machine will try to fly home.  If the rescue is initiated inside the `MIN_DTH` limit, the quad will enter `LANDING_PHASE`, rotate, and slowly drop.  If the sat count is too low at the start, there will be a 10s period where the quad will try to handle the situation with the data it has, which could result in erratic behaviour, before the sanity counter reaches 10.  After that, there will be a further 10s hover in level mode (the "do nothing" period), before the quad disarms.  The pilot can undo the switch at any point to recover control.  Similarly, if, during the rescue, the quad flies off the wrong way, there is a 20s timer on the failure itself, plus a further 10s for the pilot to undo the switch.  For all switch initiated rescues, the best action, as soon as the pilot realises the rescue is failing, is to undo the switch, and take control back; if they wait too long, the quad may drop and crash, or get so far away that it becomes irrecoverable.
