@@ -82,17 +82,47 @@ If a compass (mag) is available, and if it has been properly calibrated, and the
 
 - The GPS Rescue 'mode' switch will immediately initiate GPS Rescue when activated.  This can be used as an 'emergency' rescue for loss of FPV signal or for disorientation when flying LOS.  If a failsafe switch is configured, a similar outcome can be achieved by setting the switch mode to immediately action Stage 2.  There will be only a short delay before the quad should level out and climb, but its momentum will keep it moving as it was for at least a few seconds, so don't expect miracles.
 
-## Configuration
+## Altitude configuration
+
+The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RESCUE_ALT_BUFFER` values, determine the altitude for the flight home, as follows:
+
+| `GPS_RESCUE_ALT_MODE` | Notes |
+| --- | ----------- |
+| `MAX_ALT` | The default.  Craft will climb to the highest altitude attained in the flight, plus `GPS_RESCUE_ALT_BUFFER` in metres. Useful when the pilot climbs over the highest objects in the flight path before risking the failsafe. |  
+| `FIXED_ALT` | Craft will climb to the height configured by the `GPS_RESCUE_INITIAL_ALT` value in metres. Useful if flying low around trees or buildings, when set to a height that will clear them. |
+| `CURRENT_ALT` | Craft will climb `GPS_RESCUE_ALT_BUFFER` higher than the altitude when the rescue starts. Useful for testing or in an emergency 'panic' switch application.|
 
 
-## Tuning suggestions:
+## Other settings
 
-- Yaw P should be high enough that the quad rotates well enough at the chosen speed to track to home properly.  If too high, the nose of the quad will wander left to right as you return.  Default is pretty good.
-- RollMix at 100 gives approximately the correct amount of roll to make 'co-ordinated' turns in level mode.  A higher value increases the relative amount of roll:yaw and may be needed for higher speed returns.  Zero means no roll at all.  Use the debug GPS_RESCUE_HEADING to see the amount of yaw and roll applied, while comparing the attitude of the quad to the angle to home.
-- Altitude PIDs (throttle PIDs) are best adjusted with a very low set groundspeed (eg 50 cm/s), the quad pointing to home when initiating GPS Return, and a relatively sudden climb rate at the start.  PIDs too high lead to vertical oscillations after the initial climb.  Try to minimise them using classical PID control methods.  There is a very big delay from pushing the motors to gaining altitude.  The debug DEBUG_GPS_RESCUE_THROTTLE_PID will be most useful, it has throttle P and D, with the measured altitude vs the altitude target.
-- Velocity PIDs are best adjusted after setting the altitude PIDs.  They directly control the pitch angle of the quad.  Too much P and/or D may cause slow oscillations on pitch.  Too much I may cause overshoot.  DEBUG_GPS_RESCUE_VELOCITY shows P and D with the speed to home and velocity targets.  Tune these with zero I.  Then add I until you see excessive over- and under- shoot.  
+| Item | Notes |
+| --- | ----------- |
+| `GPS_RESCUE_ANGLE` | Maximum allowed pitch and roll angle, in degrees, during a rescue.  May need to be increased if the craft has difficulty maintaining forward velocity against strong winds with the default value. |
+| `GPS_RESCUE_DESCENT_DIST` | The distance from home at which the craft starts to descend, in metres. |
+| `GPS_RESCUE_MIN_DTH` | The minimum distance from home required before a GPS Rescue can be initiated, in metres. |
+| `GPS_RESCUE_LANDING_ALT` | The altitude below which auto-disarming on touch-down is enabled, in metres |
+| `GPS_RESCUE_LANDING_DIST` | Not used |
+| `GPS_RESCUE_GROUND_SPEED`| The target velocity (in the direction of home) for the return flight, in cm/s. |
+| `GPS_RESCUE_ROLL_MIX` | The relative amount of roll included when the quad yaws during the return flight.  100 means the normal amount, zero means none. |
+| `GPS_RESCUE_THROTTLE_MIN` | The lowest throttle value that can be applied by the GPS Rescue code.  This usually does not require any modification.  | 
+| `GPS_RESCUE_THROTTLE_MAX` | The highest throttle value that can be applied by the GPS Rescue code.  This is unlikely to need increasing unless the quad is very heavy.  | 
+| `GPS_RESCUE_ASCEND_RATE ` | Target climb rate in cm/s during the `ASCEND` phase.  Can be increased to speed up the climb, if desired.  | 
+| `GPS_RESCUE_DESCEND_RATE ` | Target descend rate in cm/s during the `DESCEND` and `LANDING` phases.  The descent rate at the start of the the `DESCEND` phase can be up to twice this value, reducing to equal the set value by the time the craft is landing.  |
+| `GPS_RESCUE_THROTTLE_HOVER ` | The hover throttle value that approximates the value required during the fly home phase, or will result in a steady slow climb in level mode.  This is the basic throttle value about which the throttle PIDs vary throttle (within limits).  It is important to set this value correctly, to ensure that the craft climbs when first initiating a rescue. |
+| `GPS_RESCUE_SANITY_CHECKS` | See the Sanity checks section |
+| `GPS_RESCUE_MIN_SATS` | When the number of satellites is less than half this value during a rescue, the `SATS_LOW` sanity check will start timing out.  This value currently does not influence whether or not the quad can be armed or whether the rescue can be initiated |
+| `GPS_RESCUE_ALLOW_ARMING_WITHOUT_FIX` | Option that permits arming without a home fix (never do this, see below) |
+| `GPS_RESCUE_USE_MAG` | Use magmetometer (compass) data to improve heading accuracy.  Do not enable this unless the mag is calibrated and a log shows high-quality noise free compass data.  | 
+
+
+## PID Tuning suggestions:
+
+- `GPS_RESCUE_YAW_P` should be high enough that the quad rotates well enough at the chosen speed to track to home properly.  If too high, the nose of the quad will wander left to right as you return.  Default is pretty good.
+- `GPS_RESCUE_ROLL_MIX` at 100 gives approximately the correct amount of roll to make 'co-ordinated' turns in level mode.  A higher value increases the relative amount of roll:yaw and may be needed for higher speed returns.  Zero means no roll at all.  Use the debug `GPS_RESCUE_HEADING` to see the amount of yaw and roll applied, while comparing the attitude of the quad to the angle to home.
+- Altitude PIDs (`GPS_RESCUE_THROTTLE_P`, `GPS_RESCUE_THROTTLE_I`, and `GPS_RESCUE_THROTTLE_D`) are best adjusted with a very low set groundspeed (eg 50 cm/s), the quad pointing to home when initiating GPS Return, and a relatively steep climb rate at the start.  PIDs too high lead to vertical oscillations after the initial climb.  D gives faster oscillations than P. Try to minimise them using classical PID control methods.  There is a very big delay from pushing the motors to gaining altitude.  The debug DEBUG_GPS_RESCUE_THROTTLE_PID will be most useful.  It shows throttle P and D, with the measured altitude vs the altitude target.
+- Velocity PIDs (`GPS_RESCUE_VELOCITY_P`, `GPS_RESCUE_VELOCITY_I`, and `GPS_RESCUE_VELOCITY_D`)are best adjusted after setting the altitude PIDs.  They directly control the pitch angle of the quad.  Too much P and/or D may cause slow oscillations on pitch.  Too much I may cause overshoot.  `DEBUG_GPS_RESCUE_VELOCITY` shows P and D with the speed to home and velocity targets.  Tune these with zero I.  Then add I until any residual over- or under- shoot is eliminated.  Too much I will cause slow ongoing wobble.
 - The defaults should be 'about right' for a typical 5" freestyle quad. 
-- The quad targets velocity in the direction of home.  If it must fly into wind, the maximum angle must be sufficient for the quad to overcome the wind.  Provided the angle is sufficient, the return home velocity should be reasonably accurately maintained.  Velocity I is important when flying into the wind.  On windy days, always confirm that the quad can overcome the wind.  A lot of battery power can be consumed flying into the wind, so don't leave it too late.
+- The quad targets velocity in the direction of home.  If it must fly into wind, the maximum angle (set by `GPS_RESCUE_ANGLE`), must be sufficient for the quad to overcome the wind.  Provided the angle is sufficient, the return home velocity should be reasonably accurately maintained.  `GPS_RESCUE_VELOCITY_I` is important when flying into the wind.  On windy days, always confirm that the quad can overcome the wind.  A lot of battery power can be consumed flying into the wind, always consider this when thinking about how far you fly out with the wind behind you.
 
 
 ## Expected behaviours
