@@ -166,7 +166,7 @@ For sanity checks with a time element, we use a cumulative up/down counter.  Sta
 This table explains the currently implemented sanity checks. 
 
 |  Mode  |  `SANITY_ON`, or true failsafe in `SANITY_FS_ONLY`  | Stick induced `SANITY_FS_ONLY`, or `SANITY_OFF`  |  Notes  |
-| ------------- | ------------ | ------------- | ------------ | 
+|  -------------  |  ------------  |  -------------  |  ------------  | 
 
 | No Home Fix on initiation | Immediate disarm | `Do_Nothing` for 10s then disarm | Usually it is impossible to arm with no home fix. |
 | Initiate inside min DTH | immediately enters landing mode  | immediately enters landing mode | Craft should slowly land itself and disarm on touch-down |
