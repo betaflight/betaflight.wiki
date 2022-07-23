@@ -44,7 +44,11 @@ Level mode must be configured and the craft must hover steady and level.
 ## Hardware requirements
 
 - A properly trimmed accelerometer with known hover throttle values
-- A working GPS module only.  Modern Ublox units work best.
+- A working GPS module.  Modern UBlox units work best.  
+
+Use `set GPS_PROVIDER = GPS_UBLOX` to enable Ublox instead the default NMEA, assuming your GPS module supports UBLox.  NMEA is too slow.
+
+The GPS link should be checked, outdoors, with a laptop and an internet connection.  Find out how stable the position estimate is, how long it takes to acquire the satellites, how many satellites are found, and whether enabling Galileo with `set GPS_UBLOX_USE_GALILEO = ON` improves the number of satellites found.
 
 If a baro is present, it may improve IMU altitude estimations.  Be sure to put soft foam over it to prevent wind noise from messing with the readings.
 
@@ -66,10 +70,20 @@ If a compass (mag) is available, and if it has been properly calibrated, and the
 
 - In strong winds `GPS_RESCUE_ANGLE`, the maximum allowed angle of the craft during a rescue, may need to be increased.  The the craft may overshoot or land roughly if the wind is very strong.
 
-- Think carefully about configuring the `GPS_SET_HOME_POINT_ONCE` option. Resetting the home point on every new arm is OK for testing and normal use, since each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  So you only get 'one chance' at retrieving the quad - if it disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to delay arming until you are sure you have a solid home position estimate.  If you are just flicking the arm switch, impatiently, and take off as soon as you can arm, it is unlikely that you will have an accurate home position to return to.  Be patient when using the first arm only method.
-- For real failsafe applications, the Stage 1 configuration is important, and the defaults must be changed.  There are two alternatives.  The first is to set stage 1 to hold all channels, including holding throttle at current values.  If you then get transient dropouts of less than Stage 1 duration, the quad will just keep flying straight, or, at whatever values it had just before the signal loss, and you'll temporarily have no control.  For long-range cruising this keeps the flight smooth despite brief dropouts.  The pilot must monitor the Rx link in the OSD or they may not realise they getting dropouts.  The second option for Stage 1, and probably the safest, is to enable Level Mode on an aux channel, and then enable Level mode, centre pitch, roll and yaw, and set throttle to a value that will make the quad climb.  This will jerk the quad around in Stage 1 whenever there is link loss of more than 300ms, but will provide the cleanest initiation of the Rescue process by getting the quad level for the climb.  Note that if signal restores during stage 1, the failsafe will not continue.  For most purposes a stage 1 period of 1.0 - 1.5s is optimal for long-range flying, since you then won't enter the rescue until you get dropouts of more than a second.
-- Without a compass, the quad 'sets' the IMU attitude of the quad to the direction of travel over ground from data provided by the GPS.  **The quad must be travelling at least 2m/s, for at least several seconds, for the quad's attitude to be correctly adjusted by the GPS data.** The estimate at slow speeds is not very accurate, and may become inaccurate during dynamic acro flight.  The orientation data will be much more accurate if the quad is travelling fast and straight ahead some time previous to the rescue.  It's important fly straight and fast this before testing GPS Rescue at close range, or the IMU may be confused about the direction home.  Do not set a return velocity under 2m/s or the quad may not return accurately since the craft needs that return speed to update the IMU heading. 
+- Think carefully about configuring the `GPS_SET_HOME_POINT_ONCE` option. Resetting the home point on every new arm is OK for testing and normal use.  Each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  If your craft disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to not arm until you are sure you have a solid home position estimate.  If you are just flicking the arm switch, impatiently, in a hurry to take off as soon as you can, it is unlikely that you will have an accurate home position to return to.  Be patient when using the first arm only method.
+
+- The **Stage 1 Failsafe configuration is very important**, and the defaults must be changed.  There are two ways to do this.
+ 
+**Hold all values**: Configure stage 1 to hold all current channel values, including holding throttle, on signal loss.  A transient dropout of less than Stage 1 duration will let the craft keep flying straight, or at whatever values it had just before the signal loss.  For long-range cruising this keeps the flight smooth during brief dropouts.  The pilot must monitor the Rx link in the OSD or they may not realise they getting dropouts.  
+
+**Enable Level mode, hover and centre the sticks**: Probably the safer option.  We enable Level Mode on an aux channel, centre pitch, roll and yaw values, and set throttle to a value that will make the quad climb.  This will provide the cleanest initiation of the Rescue process. 
+
+- Without a compass, the quad 'sets' the heading of the quad to the direction of travel over ground from data provided by the GPS.  **The craft must be travelling at least 2m/s, in clean forward flight, for at least several seconds, for its attitude to be correctly adjusted by the GPS data.**  It's important fly straight and fast this before testing GPS Rescue at close range, or the IMU may be confused about the direction home.  Do not set a return velocity under 2m/s or the quad may not return accurately, since the craft more than that return speed to update the IMU heading during the rescue.
+
 - The GPS Rescue 'mode' switch will immediately initiate GPS Rescue when activated.  This can be used as an 'emergency' rescue for loss of FPV signal or for disorientation when flying LOS.  If a failsafe switch is configured, a similar outcome can be achieved by setting the switch mode to immediately action Stage 2.  There will be only a short delay before the quad should level out and climb, but its momentum will keep it moving as it was for at least a few seconds, so don't expect miracles.
+
+## Configuration
+
 
 ## Tuning suggestions:
 
