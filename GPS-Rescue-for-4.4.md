@@ -15,9 +15,9 @@ When activated, the craft should:
 - automatically disarm on touching down
 
 Typical applications include
-- flying back until a lost radio link is restored (requires failsafe stage 2 to be set to GPS Rescue)
-- climbing and flying back until a lost FPV video link is restored (requires switch activation)
-- a 'panic' switch for LOS pilots who lose orientation (requires switch activation)
+- flying back until a lost radio link is restored (requires failsafe stage 2 to be set to GPS Rescue for automatic activation)
+- climbing and flying back until a lost FPV video link is restored (requires manual switch activation by the pilot)
+- a 'panic' switch for LOS pilots who lose orientation (requires manual switch activation by the pilot)
 
 
 ## Important:
