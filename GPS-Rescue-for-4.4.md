@@ -20,17 +20,18 @@ Typical applications include
 - a 'panic' switch for LOS pilots who lose orientation (requires switch activation)
 
 
-## Important General notes
-
-GPS Rescue functionality can be very helpful, but does require a lot of setup, testing and checking.  If configured incorrectly you may have a flyaway, or the quad may just drop and be lost.  
+## Important:
 
 You must test GPS Rescue very carefully before relying on it.  
 
 Even if you do everything right, GPS Rescue may not bring the craft home.
 
-**Remember:  The sticks MUST be wobbled by more than 30% to regain control after a real failsafe.**  (Stick wobbling is ignored during a switch induced rescue; control is immediately returned once the switch is reset).
+Level mode must be configured and the craft must hover steady and level.
 
-Logging is very useful to check rescue performance, sensor data quality, and to tune the rescue altitude, heading and speed PIDs.
+3D mode is not supported, there will be no rescue if the quad is in 3D mode.
+
+**Remember:  The sticks MUST be wobbled by more than 30% to regain control after a real failsafe.**  (Stick wobbling is not required during a switch induced rescue; control is immediately returned once the switch is reset).
+
 
 ## Known issues
 
