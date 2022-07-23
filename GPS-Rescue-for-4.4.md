@@ -6,11 +6,11 @@ GPS Rescue is an advanced safety feature that can autonomously fly the craft bac
 
 When activated, the craft should:
 - enable level mode
-- climb to a defined altitude, 
+- climb to a defined altitude at a set rate, 
 - turn and point towards home, 
-- fly the craft towards home at a set velocity,
-- descend at a controlled rate once within a set distance from home,
-- reduce forward velocity as the craft gets closer to home
+- fly the towards home at a set velocity,
+- descend at a set rate once inside a set distance from home,
+- reduce forward velocity as it approaches home
 - enable impact detection when below a set landing altitude
 - automatically disarm on touching down
 
