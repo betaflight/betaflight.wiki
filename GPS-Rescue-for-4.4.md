@@ -1,13 +1,9 @@
 Betaflight 4.4 brings improvements in the altitude, velocity, flightpath accuracy and landing behaviour of the GPS Rescue code, and includes many error handling changes.
 
-## Intent
+## About GPS Rescue
 
-GPS Rescue is a safety feature intended to autonomously fly the quad back closer to the pilot.  This can be useful when:
+GPS Rescue is an advanced safety feature that can autonomously fly the craft back to the pilot, after loss of the RC or video link, until it is close enough to re-gain control. When activated, the craft should:
 
-- the radio link to the craft is lost (requires failsafe stage 2 to be configured to GPS Rescue)
-- the video link to an FPV-controlled craft is lost, where the (requires switch activation of GPS Rescue)
-
-In 4.4, and only when when working properly, the GPS Rescue process should:
 - enable level mode
 - climb to a defined altitude, 
 - turn and point towards home, 
@@ -16,6 +12,12 @@ In 4.4, and only when when working properly, the GPS Rescue process should:
 - reduce forward velocity as the craft gets closer to home
 - enable impact detection when below a set landing altitude
 - automatically disarm on touching down
+
+Typical applications include
+- flying back until a lost radio link is restored (requires failsafe stage 2 to be set to GPS Rescue)
+- climbing and flying back until a lost FPV video link is restored (requires switch activation)
+- a 'panic' switch for LOS pilots who lose orientation (requires switch activation)
+
 
 ## Important General notes
 
@@ -35,6 +37,7 @@ Logging is very useful to check rescue performance, sensor data quality, and to 
 - Sometimes, after a rescue, Level mode may acquire a fixed offset that is only cleared by a power cycle.  
 - GPS units configured to use NMEA often update only once per second, or even slower.  This makes GPS Rescue very jerky, and almost unusuable. It's better to use UBlox, which by default return data regularly at 5 times a second.
 - SBAS mode may cause problems with reliable GPS data, try turning SBAS mode to off if you have problems with SBAS on.
+- The flight home will not be 'smooth', but will 'step' with each new GPS data point.
 
 ## Hardware requirements
 
