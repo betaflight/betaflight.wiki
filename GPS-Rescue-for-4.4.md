@@ -142,23 +142,19 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RES
 - max descent rate, when dropping from considerable height, is 2x the configured descent rate, reducing proportionally to the set descent rate as the craft gets closer to ground level.
 - roll is mixed with the yaw correction to better maintain the intended path to home, especially in wind
 - the default amount of roll is set as a percentage of the yaw value, with the default at 100 resulting in equal roll and yaw for small yaw rates, linearly reducing to no roll component at high yaw values
-- the minimum return home altitude is always 5m above the home point, regardless of altitude control mode
-- Once below the landing altitude, the craft enters `landing mode`, and descends at the set descent rate until it hits the ground.  The auto-disarm trigger is active only in landing mode.  While in landing mode, the craft can rotate to keep pointing to home, the forward velocity is fixed at the (small) final value, and some pitch control is retained to maintain that velocity, with the intent of opposing wind during the final landing stages.
-- Descent phase involves inexorable reductions in target altitude, and reductions in velocity, as we approach home.  The descent rate starts at twice the set descent rate falling to the set descent rate when inside the landing box.
-- Landing descent is terminated on impact, not on altitude, and the impact test is now much faster and more reliable, minimising bouncing or early in-the-air disarm issues. The threshold is not adjustable.  Noisy or damaged quads may falsely trigger the disarm.
 - GPS Rescue settings are now included in the blackbox log header fields.
 - Debugs to compare set altitude and velocity are provided
 - There are five phases, `ASCEND`,`ROTATE`, `FLY HOME`, `DESCEND`, `LAND`.  Altitude control is active in each phase.  A `DO_NOTHING` phase, with a 10s limit, is applied in some situations while waiting for pilot input.
-- `ASCEND` involves levelling, vertical ascent to the target altitude at the set ascend rate, and rotation to the maximum 90 deg/s. 
-- `ROTATE` enables control of all axes other than Roll. The velocity target increases to the set value over one second. The return home altitude target is set.  Typically there is some passive altitude overshoot.  The code avoids undershooting more strongly.  The quad completes this phase when heading error is less than 5 degrees.
-- `FLY HOME` The quad updates its heading, adding roll to the yaw to assist with wind control, and attempts to maintain altitude and velocity targets while flying home.  Pitch is allowed in the forwards direction only.  All axes are active.  Descent phase is entered once the quad is close enough to home.
-- `DESCENT`Velocity and altitude targets are attenuated in proportion to proximity to home.  Backward pitch is permitted to help slow the quad down.  All axes are active.
-- `LANDING` phase starts when inside the "landing box" and results in a fixed rate descent at the set descent speed.  The quad can turn to oppose the wind, and can pitch a bit.  On windy days it may drift.  The quad disarms on gentle impact with the ground.
+- `ASCEND`: involves levelling, vertical ascent to the target altitude at the set ascend rate, and rotation at a gyro rate not exceeding the maximum 90 deg/s. 
+- `ROTATE`: enables control over all axes other than Roll. The velocity target increases to the set value over one second. The return home altitude target is set.  Typically there is some passive altitude overshoot.  The code deliberately avoids undershooting and tolerates some overshoot.  The quad enters `FLY_HOME` phase when heading error is less than 5 degrees.
+- `FLY_HOME` phase: All axes are actively controlled.  Heading is updated, and roll added to the yaw to assist with wind control.  Altitude and velocity targets are set as per user configuration.  Descent phase is entered once the quad is close enough to home.
+- `DESCEND`: Velocity and altitude targets are attenuated in proportion to proximity to, and height above, home.  All axes are actively controlled. Pitch control is required to slow the quad down and oppose the wind.  The altitude target is inexorably reduced, intially at up to twice the set descend rate, falling to the set descent rate at landing altitude.
+- `LANDING`: starts when the craft descends below the `GPS_RESCUE_LANDING_ALT` height (default of 5m) while in `DESCEND` phase.  The auto-disarm function becomes active.  Disarm is triggered by the accelerometer transient associated with touch-down with the ground.  The threshold is not user-adjustable.  While in landing mode, all axes other than roll are actively controlled.  The craft should keep pointing to home.  Forward velocity target is locked at the final descent value, which should be a very small value. The craft should maintain the terminal descent and velocity behaviour until it touches down, hopefully being reasonably stable.  On windy days it may drift. 
 
 | Phase | Function | Process | Termination |
 | --- | ----------- | ----------- | ----------- |
 | `ASCEND` | Level Mode, yaw and pitch active | Altitude target increased at ascend rate | Target height attained |
-| ` ROTATE` | All axes except roll | Max 90 deg/s yaw | Yaw error < 15 degrees |
+| `ROTATE` | All axes except roll | Max 90 deg/s yaw | Yaw error < 15 degrees |
 | `FLY HOME` | All axes active | Altitude, velocity and heading control | Within descent distance |
 | `DESCEND` | All axes active | Altitude and velocity reduced steadily | Within landing box |
 | `LAND` | Throttle, yaw and pitch (no roll) | Stepwise altitude reduction | Impact with ground |
