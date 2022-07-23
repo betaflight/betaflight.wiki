@@ -4,11 +4,10 @@ Betaflight 4.4 brings improvements in the altitude, velocity, flightpath accurac
 
 GPS Rescue is an advanced safety feature that can autonomously fly the craft home, after loss of the RC or video link, until it is close enough to re-gain control. It can also land and disarm with reasonable precision.
 
-When activated, the craft should:
-- enable level mode
-- climb to a defined altitude at a set rate, 
-- turn and point towards home, 
-- fly towards home at the set velocity,
+When activated, the craft should, sequentially:
+- enable level mode and climb to a defined altitude, at a set rate, 
+- turn at 90 deg/s and point towards home, 
+- fly towards home at the user-configured return velocity,
 - when close enough, descend at the set rate,
 - reduce forward velocity as it approaches home
 - enable impact detection when below the set landing altitude
