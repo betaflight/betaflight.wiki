@@ -2,8 +2,9 @@ Betaflight 4.4 brings improvements in the altitude, velocity, flightpath accurac
 
 ## About GPS Rescue
 
-GPS Rescue is an advanced safety feature that can autonomously fly the craft back to the pilot, after loss of the RC or video link, until it is close enough to re-gain control. When activated, the craft should:
+GPS Rescue is an advanced safety feature that can autonomously fly the craft back to the pilot, after loss of the RC or video link, until it is close enough to re-gain control. With no pilot input, the craft will fly home, land and disarm, with reasonable precision.
 
+When activated, the craft should:
 - enable level mode
 - climb to a defined altitude, 
 - turn and point towards home, 
