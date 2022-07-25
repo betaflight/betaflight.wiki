@@ -5,10 +5,10 @@ Betaflight 4.4 brings improvements in the altitude, velocity, flightpath accurac
 GPS Rescue is an advanced safety feature that can autonomously fly the craft home, after loss of the RC or video link, until it is close enough to re-gain control. It can also land and disarm with reasonable precision.
 
 When activated, the craft should, sequentially:
-- enable level mode and climb to a defined altitude, at a set rate, 
-- turn at 90 deg/s and point towards home, 
-- fly towards home at the user-configured return velocity,
-- when close enough, descend at the set rate,
+- enable level mode and climb to a defined altitude, at a configurable rate, 
+- rotate at 90 deg/s until pointing towards home, 
+- pitch forward and fly towards home at a user-configurable speed,
+- when close enough, descend at a configurable rate,
 - reduce forward velocity as it approaches home
 - enable impact detection when below the set landing altitude
 - automatically disarm on touching down
@@ -29,29 +29,30 @@ Level mode must be configured and the craft must hover steady and level.
 
 3D mode is not supported, there will be no rescue if the quad is in 3D mode.
 
-**Remember:  The sticks MUST be wobbled by more than 30% to regain control after a real failsafe.**  (Stick wobbling is not required during a switch induced rescue; control is immediately returned once the switch is reset).
+**Remember:  During a real failsafe, the sticks MUST be wobbled by more than 30%, after the link is restored (and after FPV video is restored), to regain control over the quad.**  Otherwise it will fly all the way home and land.  Stick wobbling is not required during a switch induced rescue; control is immediately returned once the switch is reset.
 
 
 ## Known issues
 
 - Heading may occasionally be very wrong, right at the start.  Sometimes it takes several seconds to point directly to home.  This seems to happen if there hasn't recently been enough clean forward flight time for the IMU to correctly determine the heading of the quad from the GPS data alone.  
-- Sometimes, after a rescue, or perhaps during a rescue, Level mode may acquire a fixed offset that is only cleared by a power cycle.  The cause of this is unknown.  
 - GPS units configured to use NMEA often update only once per second, or even slower.  This makes GPS Rescue very jerky, and almost unusuable. It's better to use UBlox, which by default return data regularly at 5 times a second.
 - SBAS mode may cause problems with reliable GPS data; if so, try turning SBAS mode off.
-- The flight home has visible 'steps' in pitch with each new GPS data point.
+- The flight home has visible 'steps' in pitch with each new GPS data point.  This is normal, and due to the large time intervals between GPS data points.
 
 ## Hardware requirements
 
 - A properly trimmed accelerometer and known hover throttle values
-- A working GPS module.  Modern UBlox units work best.  
+- A working GPS module.  Modern UBlox units work well.  If the unit has a backup battery, it will regain satellites during repeated power cycles much more quickly.
 
-Use `set GPS_PROVIDER = GPS_UBLOX` to enable Ublox instead the default NMEA, assuming your GPS module supports UBLox.  NMEA is too slow.
-
-The GPS link should be checked, outdoors, with a laptop and an internet connection.  Find out how stable the position estimate is, how long it takes to acquire the satellites, how many satellites are found, and whether enabling Galileo with `set GPS_UBLOX_USE_GALILEO = ON` improves the number of satellites found.
-
-If a baro is present, it may improve IMU altitude estimations.  Be sure to put soft foam over it to prevent wind noise from messing with the readings.
+If a baro is present, it may improve IMU altitude estimations, but typically doesn't make much difference.  Be sure to put soft foam over it to prevent wind noise from messing with the readings.
 
 If a compass (mag) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.
+
+`set GPS_PROVIDER = GPS_UBLOX` enables `UBLOX` mode (the default); if the GPS doesn't support `UBLOX`, try `NMEA`.  NMEA is very slow and not recommended.
+
+Before attempting any Rescue flights, the GPS link should be checked, outdoors, with a laptop and an internet connection.  Find out how long it takes to acquire the satellites, how many satellites are found at your location, and whether enabling Galileo with `set GPS_UBLOX_USE_GALILEO = ON` improves the number of satellites found.  Check how long it takes for the altitude reading to stabilise after the sat count stabilises.  Being able to arm, and the blue flashing light, do not mean that the home position is sufficiently stable or accurate enough, for a reliable rescue.
+
+Getting a solid home fix, and having a stable altitude before takeoff, is essential.  Typically this takes 30-40 seconds after the satellite count stabilises.  
 
 ## Important notes:
 
@@ -61,15 +62,13 @@ If a compass (mag) is available, and if it has been properly calibrated, and the
 
 - **Always ensure that level mode hovers flat and true before taking off**.  If the quad drifts sideways during return, it's usually because the accelerometer has a roll offset.
 
-- **Always ensure the GPS unit has a solid satellite lock before relying on GPS Rescue**.  At least 8 satellites, and preferably 10, as seen in the OSD, before taking off.  Wait for 30s after that, before arming.  Running the quad for some time on an external battery before connecting your flight battery will result in a quicker lock when you need it.
+- **Always ensure the GPS unit has a solid satellite lock before relying on GPS Rescue**.  Get least 8 satellites, and preferably 10, as seen in the OSD.  Then wait another 30-60s before arming.  You may want to power the GPS via a USB power pack to avoid draining the main batteries.  Monitoring the stability of the displayed altitude for 10-15s after arming, or checking that the `osd_gps_sats_show_hdop` value (thanks @zzyzx) gets close to, or below, 1.0, may be useful indicators of adequate accuracy.  
 
-- For mission critical use, plug the quad into a laptop at the take off point, and check how long it takes for the altitude and velocity values in the GPS tab to become reasonably stable.  Being able to arm, and the blue flashing light, do not mean that the home position is stable or accurate.
+- **At the start of a mission-critical flight, confirm normal GPS Rescue behaviour a by doing a close-range test rescue with a switch**.  The GPS Rescue Mode switch will immediately enter GPS Rescue.  A failsafe switch can include the stage 1 period as well, and is more realistic.  You can enter and leave GPS Rescue with a switch with immediate effect.  This makes field checking easy.
 
-- **Confirm normal GPS Rescue behaviour at the start of a critical flight by doing a close-range test with a switch**.  The GPS Rescue Mode switch will immediately enter GPS Rescue.  A failsafe switch can include the stage 1 period as well.  You can enter and leave GPS Rescue with a switch with immediate effect, which makes field checking easy.
+- In strong winds the maximum allowed angle of the craft during a rescue, `GPS_RESCUE_ANGLE`, may need to be increased.  The the craft may overshoot or land roughly if the wind is very strong.
 
-- In strong winds `GPS_RESCUE_ANGLE`, the maximum allowed angle of the craft during a rescue, may need to be increased.  The the craft may overshoot or land roughly if the wind is very strong.
-
-- Think carefully about configuring the `GPS_SET_HOME_POINT_ONCE` option. Resetting the home point on every new arm is OK for testing and normal use.  Each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  If your craft disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to not arm until you are sure you have a solid home position estimate.  If you are just flicking the arm switch, impatiently, in a hurry to take off as soon as you can, it is unlikely that you will have an accurate home position to return to.  Be patient when using the first arm only method.
+- Think carefully about the `GPS_SET_HOME_POINT_ONCE` option. Resetting the home point on every new arm is OK for testing and normal use.  Each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  If your craft disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to not arm until you are sure you have a solid home position estimate.  Be patient when using the first arm only method.
 
 - The **Stage 1 Failsafe configuration is very important**,  The defaults are not suitable.  Choose either:
  
@@ -77,7 +76,7 @@ If a compass (mag) is available, and if it has been properly calibrated, and the
 
 - **Enable Level mode, hover and centre the sticks**: Probably the safer option.  We enable Level Mode on an aux channel, centre pitch, roll and yaw values, and set throttle to a value that will make the quad climb.  This will provide the cleanest initiation of the Rescue process. 
 
-- Without a compass, the quad 'sets' the heading of the quad to the direction of travel over ground from data provided by the GPS.  **The craft must be travelling at least 2m/s, in clean forward flight, for at least several seconds, for its attitude to be correctly adjusted by the GPS data.**  It's important fly straight and fast this before testing GPS Rescue at close range, or the IMU may be confused about the direction home.  Do not set a return velocity under 2m/s or the quad may not return accurately, since the craft more than that return speed to update the IMU heading during the rescue.
+- Without a compass, the quad 'learns' the heading of the quad to the direction of travel over ground from data provided by the GPS.  **The craft must be travelling at least 2m/s, in clean forward flight, for at least several seconds, for its attitude to be correctly adjusted by the GPS data.**  It's important fly straight and at least this fast before testing GPS Rescue at close range, or the IMU may be confused about the direction home.  The default GPS_RESCUE_GROUND_SPEED value is 5m/s, and cannot be set under 2.5m/s, so that the quad can return update the IMU heading during the rescue.  The arrow in the OSD should be pointing to home, and the altitude and distance should be about right.  
 
 - The GPS Rescue 'mode' switch will immediately initiate GPS Rescue when activated.  This can be used as an 'emergency' rescue for loss of FPV signal or for disorientation when flying LOS.  If a failsafe switch is configured, a similar outcome can be achieved by setting the switch mode to immediately action Stage 2.  There will be only a short delay before the quad should level out and climb, but its momentum will keep it moving as it was for at least a few seconds, so don't expect miracles.
 
@@ -99,8 +98,7 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RES
 | `GPS_RESCUE_ANGLE` | Maximum allowed pitch and roll angle, in degrees, during a rescue.  May need to be increased if the craft has difficulty maintaining forward velocity against strong winds with the default value. |
 | `GPS_RESCUE_DESCENT_DIST` | The distance from home at which the craft starts to descend, in metres. |
 | `GPS_RESCUE_MIN_DTH` | The minimum distance from home required before a GPS Rescue can be initiated, in metres. |
-| `GPS_RESCUE_LANDING_ALT` | The altitude below which auto-disarming on touch-down is enabled, in metres |
-| `GPS_RESCUE_LANDING_DIST` | Not used |
+| `GPS_RESCUE_LANDING_ALT` | The altitude above take-off point when auto-disarming is activated during descent, in metres. |
 | `GPS_RESCUE_GROUND_SPEED`| The target velocity (in the direction of home) for the return flight, in cm/s. |
 | `GPS_RESCUE_ROLL_MIX` | The relative amount of roll included when the quad yaws during the return flight.  100 means the normal amount, zero means none. |
 | `GPS_RESCUE_THROTTLE_MIN` | The lowest throttle value that can be applied by the GPS Rescue code.  This usually does not require any modification.  | 
