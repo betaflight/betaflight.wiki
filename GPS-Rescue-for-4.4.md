@@ -56,7 +56,7 @@ Getting a solid home fix, and having a stable altitude before takeoff, is essent
 
 ## Important notes:
 
-- Do your first GPS Rescue test with switch initiation at close range over soft grass!
+- **Do your first GPS Rescue test with switch initiation at close range over soft grass!**
 
 - **Remember to set the GPS Rescue Hover throttle value accurately!**   The correct value makes the quad climb while in level mode with the heaviest battery you plan to use.  The right value can be estimated by setting Failsafe Stage 1 to Level mode, and then set the throttle value to a value that gets it to climb while in stage 1.  
 
@@ -66,9 +66,7 @@ Getting a solid home fix, and having a stable altitude before takeoff, is essent
 
 - **At the start of a mission-critical flight, confirm normal GPS Rescue behaviour a by doing a close-range test rescue with a switch**.  The GPS Rescue Mode switch will immediately enter GPS Rescue.  A failsafe switch can include the stage 1 period as well, and is more realistic.  You can enter and leave GPS Rescue with a switch with immediate effect.  This makes field checking easy.
 
-- In strong winds the maximum allowed angle of the craft during a rescue, `GPS_RESCUE_ANGLE`, may need to be increased.  The the craft may overshoot or land roughly if the wind is very strong.
-
-- Think carefully about the `GPS_SET_HOME_POINT_ONCE` option. Resetting the home point on every new arm is OK for testing and normal use.  Each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  If your craft disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to not arm until you are sure you have a solid home position estimate.  Be patient when using the first arm only method.
+- **Think carefully about the `GPS_SET_HOME_POINT_ONCE` option**. Resetting the home point on every new arm is OK for testing and normal use.  Each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  If your craft disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to not arm until you are sure you have a solid home position estimate.  Be patient when using the first arm only method.
 
 - The **Stage 1 Failsafe configuration is very important**,  The defaults are not suitable.  Choose either:
  
@@ -78,7 +76,9 @@ Getting a solid home fix, and having a stable altitude before takeoff, is essent
 
 - Without a compass, the quad 'learns' the heading of the quad to the direction of travel over ground from data provided by the GPS.  **The craft must be travelling at least 2m/s, in clean forward flight, for at least several seconds, for its attitude to be correctly adjusted by the GPS data.**  It's important fly straight and at least this fast before testing GPS Rescue at close range, or the IMU may be confused about the direction home.  The default GPS_RESCUE_GROUND_SPEED value is 5m/s, and cannot be set under 2.5m/s, so that the quad can return update the IMU heading during the rescue.  The arrow in the OSD should be pointing to home, and the altitude and distance should be about right.  
 
-- The GPS Rescue 'mode' switch will immediately initiate GPS Rescue when activated.  This can be used as an 'emergency' rescue for loss of FPV signal or for disorientation when flying LOS.  If a failsafe switch is configured, a similar outcome can be achieved by setting the switch mode to immediately action Stage 2.  There will be only a short delay before the quad should level out and climb, but its momentum will keep it moving as it was for at least a few seconds, so don't expect miracles.
+- **The GPS Rescue 'mode' switch will immediately initiate GPS Rescue when activated**.  This can be used as an 'emergency' rescue for loss of FPV signal or for disorientation when flying LOS.  If a failsafe switch is configured, a similar outcome can be achieved by setting the switch mode to immediately action Stage 2.  There will be only a short delay before the quad should level out and climb, but its momentum will keep it moving as it was for at least a few seconds, so don't expect miracles.
+
+- In strong winds the maximum allowed angle of the craft during a rescue, `GPS_RESCUE_ANGLE`, may need to be increased.  The the craft may overshoot or land roughly if the wind is very strong.
 
 ## Altitude configuration
 
