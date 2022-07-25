@@ -80,9 +80,34 @@ Getting a solid home fix, and having a stable altitude before takeoff, is essent
 
 - In strong winds the maximum allowed angle of the craft during a rescue, `GPS_RESCUE_ANGLE`, may need to be increased.  The the craft may overshoot or land roughly if the wind is very strong.
 
+## Phases of the Rescue
+
+There are five phases in a Rescue: `ASCEND`,`ROTATE`, `FLY HOME`, `DESCEND`, `LAND`.  They follow sequentially.  
+
+Each phase has different targets.  Specific exit criteria must be met to enter the next phase.
+
+`Sanity checks` monitor performance during each phase, and will disarm with prolonged failure.
+
+| Phase | Controlled axes | Functionality | Termination |
+| ----- | --------------- | ----------- | ----------- |
+| `ASCEND` | Yaw and pitch | Ascend or descend at set rate, and yaw to reduce heading error | Fly home altitude attained |
+| `ROTATE` | All axes except roll | Yaw to reduce heading error | Heading to home error to less than 15 degrees |
+| `FLY HOME` | All axes | Fly home at set altitude and velocity, minimise heading error | Within `GPS_RESCUE_DESCENT_DIST` of home |
+| `DESCEND` | All axes | Altitude and velocity reduced steadily | Altitude below `GPS_RESCUE_LANDING_ALT` |
+| `LAND` | All axes except roll | Descend at set rate | Impact with ground |
+
+Notes:
+- Yaw control is active in all phases, starting during the `ASCEND` phase.  Yaw tries to keep the nose pointing towards the home point relative to the current estimated position of the craft, using a simple P controller.  The maximum rotation rate to control yaw/heading error is 90 deg/s.
+- Throttle is adjusted either side of the set `GPS_RESCUE_THROTTLE_HOVER` value, within limits set by `GPS_RESCUE_THROTTLE_MIN` and `GPS_RESCUE_THROTTLE_MAX`, at all phases of the rescue, to control altitude using PID controller that includes an acceleration element.  Throttle is dynamically adjusted according to the angle of the craft (the angle away from horizontal).
+- Pitch angle controls forward velocity, and becomes active, at half max rate, during the `ASCEND` phase, is fully active once the error angle to home is less than 45 degrees in `ROTATE` phase, and stays fully active until `LANDING` phase, when it again is reduced to half rate.
+- Roll is added to yaw only at lower yaw rates, and is essential to deal with heading drift due to wind.  It is active only during `FLY HOME` and `DESCEND` phases.
+- During landing mode, the quad can rotate, and will pitch forward and backward to try to land exactly at the home point.  If the GPS has drifted 
+- Auto-Disarm is triggered by the accelerometer transient associated with touch-down with the ground.  The threshold is not user-adjustable.  It is only active after the altitude falls below the `GPS_RESCUE_LANDING_ALT` value in `DESCEND` mode.  If the altitude has drifted high, so that the craft hits the ground but the GPS thinks it is still high in the sky, it will not disarm on impact.  If that happens, the landing sanity check should disarm the craft after about 10s (if the pilot has not done so).
+- A `DO_NOTHING` phase, which is a flat hover with a 10s limit, is sometimes applied in switch induced rescues that experience a fatal sanity check error, to give time for the pilot to reverse the switch rather than immediately disarming.  Should a pilot notice a failure to follow the above sequence during a stick induced Rescue, they should immediately recover control to avoid the disarm.
+
 ## Altitude configuration
 
-The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RESCUE_ALT_BUFFER` values, determine the altitude for the flight home, as follows:
+The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RESCUE_ALT_BUFFER` values, determine the target altitude for the flight home, as follows:
 
 | GPS_RESCUE_ALT_MODE | Notes |
 | --- | ----------- |
@@ -91,7 +116,7 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RES
 | `CURRENT_ALT` | Craft will climb `GPS_RESCUE_ALT_BUFFER` higher than the altitude when the rescue starts. Useful for testing or in an emergency 'panic' switch application.|
 
 
-## Other settings
+## Settings
 
 | Item | Notes |
 | --- | ----------- |
@@ -121,7 +146,6 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RES
 - The defaults should be 'about right' for a typical 5" freestyle quad. 
 - The quad targets velocity in the direction of home.  If it must fly into wind, the maximum angle (set by `GPS_RESCUE_ANGLE`), must be sufficient for the quad to overcome the wind.  Provided the angle is sufficient, the return home velocity should be reasonably accurately maintained.  `GPS_RESCUE_VELOCITY_I` is important when flying into the wind.  On windy days, always confirm that the quad can overcome the wind.  A lot of battery power can be consumed flying into the wind, always consider this when thinking about how far you fly out with the wind behind you.
 
-
 ## Expected behaviours
 
 - The disarm with remains active during switch-induced failsafe, including GPS Rescue.  Take care with disarm if the craft is configured to reset the home point after a disarm.
@@ -142,20 +166,6 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RES
 - the default amount of roll is set as a percentage of the yaw value, with the default at 100 resulting in equal roll and yaw for small yaw rates, linearly reducing to no roll component at high yaw values
 - GPS Rescue settings are now included in the blackbox log header fields.
 - Debugs to compare set altitude and velocity are provided
-- There are five phases, `ASCEND`,`ROTATE`, `FLY HOME`, `DESCEND`, `LAND`.  Altitude control is active in each phase.  A `DO_NOTHING` phase, with a 10s limit, is applied in some situations while waiting for pilot input.
-- `ASCEND`: involves levelling, vertical ascent to the target altitude at the set ascend rate, and rotation at a gyro rate not exceeding the maximum 90 deg/s. 
-- `ROTATE`: enables control over all axes other than Roll. The velocity target increases to the set value over one second. The return home altitude target is set.  Typically there is some passive altitude overshoot.  The code deliberately avoids undershooting and tolerates some overshoot.  The quad enters `FLY_HOME` phase when heading error is less than 5 degrees.
-- `FLY_HOME` phase: All axes are actively controlled.  Heading is updated, and roll added to the yaw to assist with wind control.  Altitude and velocity targets are set as per user configuration.  Descent phase is entered once the quad is close enough to home.
-- `DESCEND`: Velocity and altitude targets are attenuated in proportion to proximity to, and height above, home.  All axes are actively controlled. Pitch control is required to slow the quad down and oppose the wind.  The altitude target is inexorably reduced, intially at up to twice the set descend rate, falling to the set descent rate at landing altitude.
-- `LANDING`: starts when the craft descends below the `GPS_RESCUE_LANDING_ALT` height (default of 5m) while in `DESCEND` phase.  The auto-disarm function becomes active.  Disarm is triggered by the accelerometer transient associated with touch-down with the ground.  The threshold is not user-adjustable.  While in landing mode, all axes other than roll are actively controlled.  The craft should keep pointing to home.  Forward velocity target is locked at the final descent value, which should be a very small value. The craft should maintain the terminal descent and velocity behaviour until it touches down, hopefully being reasonably stable.  On windy days it may drift. 
-
-| Phase | Function | Process | Termination |
-| --- | ----------- | ----------- | ----------- |
-| `ASCEND` | Level Mode, yaw and pitch active | Altitude target increased at ascend rate | Target height attained |
-| `ROTATE` | All axes except roll | Max 90 deg/s yaw | Yaw error < 15 degrees |
-| `FLY HOME` | All axes active | Altitude, velocity and heading control | Within descent distance |
-| `DESCEND` | All axes active | Altitude and velocity reduced steadily | Within landing box |
-| `LAND` | Throttle, yaw and pitch (no roll) | Stepwise altitude reduction | Impact with ground |
 
 ## Problems and solutions
 
@@ -246,5 +256,17 @@ When arming is permitted without a fix:
 
 Never allow arming without a home point fix if you want GPS Rescue to get you home!
 This option is intended only for testing purposes.
+
+## DEBUGS
+
+There are 4 debugs for GPS Rescue, of which the `GPS_RESCUE_TRACKING` debug gives a good overview of set vs achieved altitude and velocity.
+
+| Name | Debug0 | Debug1 | Debug2 | Debug3 |
+| ---- | ------ | ------ | ------ | ------ |
+| GPS_RESCUE_THROTTLE | Throttle P | Throttle D | Current craft altitude, cm | Target altitude cm |
+| GPS_RESCUE_VELOCITY | Velocity P | Velocity D | Current craft velocity cm/s | Target velocity cm/s |
+| GPS_RESCUE_TRACKING | Velocity to home cm/s | Target velocity cm/s | Current craft altitude cm | Target altitude cm |
+| GPS_RESCUE_HEADING | Yaw rescue rate deg/s * 10 | Roll angle degrees * 1000 | estimated craft heading deg * 10 | estimated angle to home |
+
 
 <HR>
