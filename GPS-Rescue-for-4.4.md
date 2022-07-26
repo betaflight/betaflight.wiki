@@ -90,11 +90,11 @@ Each phase has different targets.  Specific exit criteria must be met to enter t
 
 | Phase | Controlled axes | Functionality | Termination |
 | ----- | --------------- | ----------- | ----------- |
-| `ASCEND` | Yaw and pitch | Ascend or descend at set rate, and yaw to reduce heading error | Fly home altitude attained |
-| `ROTATE` | All axes except roll | Yaw to reduce heading error | Heading to home error to less than 15 degrees |
-| `FLY HOME` | All axes | Fly home at set altitude and velocity, minimise heading error | Within `GPS_RESCUE_DESCENT_DIST` of home |
-| `DESCEND` | All axes | Altitude and velocity reduced steadily | Altitude below `GPS_RESCUE_LANDING_ALT` |
-| `LAND` | All axes except roll | Descend at set rate | Impact with ground |
+| `ASCEND` | Yaw and pitch | Ascend or descend at set rate, yaw quickly to reduce heading error | Fly home altitude attained |
+| `ROTATE` | All axes except roll | Continue to yaw to reduce heading error | Heading to home error to less than 15 degrees |
+| `FLY HOME` | All axes | Fly home at set altitude and velocity, keep adjusting yaw | Within `GPS_RESCUE_DESCENT_DIST` of home |
+| `DESCEND` | All axes | Altitude and velocity reduced steadily, keep adjusting yaw | Altitude below `GPS_RESCUE_LANDING_ALT` |
+| `LAND` | All axes except roll | Descend at set rate, with a zero forward velocity target, keep adjusting yaw | Impact with ground |
 
 Notes:
 - Yaw control is active in all phases, starting during the `ASCEND` phase.  Yaw tries to keep the nose pointing towards the home point relative to the current estimated position of the craft, using a simple P controller.  The maximum rotation rate to control yaw/heading error is 90 deg/s.
