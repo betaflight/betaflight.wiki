@@ -42,17 +42,12 @@ Level mode must be configured and the craft must hover steady and level.
 ## Hardware requirements
 
 - A properly trimmed accelerometer and known hover throttle values
-- A working GPS module.  Modern UBlox units work well.  If the unit has a backup battery, it will regain satellites during repeated power cycles much more quickly.
+- A working GPS module.  Modern UBlox units work well.  If the unit has a backup battery, it will regain satellites during repeated power cycles much more quickly.  We get good results with UBlox capable units. `set GPS_PROVIDER = GPS_UBLOX` enables `UBLOX` mode (the default); if the GPS doesn't support `UBLOX`, try `NMEA`.  NMEA can update very slowly, and may cause erratic flight behaviour or rescue failure.
 
-If a baro is present, it may improve IMU altitude estimations, but typically doesn't make much difference.  Be sure to put soft foam over it to prevent wind noise from messing with the readings.
+If a Baro is present, it may improve IMU altitude estimations, but typically doesn't make much difference.  Be sure to put soft foam over it to prevent wind noise from messing with the readings.
 
-If a compass (mag) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.
+If a Compass (mag, or magnetometer) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Compasses must be positioned well away from magnetic fields, including those from current flowing through wires.  Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.  On most small drones it is too noisy to be useful.  
 
-`set GPS_PROVIDER = GPS_UBLOX` enables `UBLOX` mode (the default); if the GPS doesn't support `UBLOX`, try `NMEA`.  NMEA is very slow and not recommended.
-
-Before attempting any Rescue flights, the GPS link should be checked, outdoors, with a laptop and an internet connection.  Find out how long it takes to acquire the satellites, how many satellites are found at your location, and whether enabling Galileo with `set GPS_UBLOX_USE_GALILEO = ON` improves the number of satellites found.  Check how long it takes for the altitude reading to stabilise after the sat count stabilises.  Being able to arm, and the blue flashing light, do not mean that the home position is sufficiently stable or accurate enough, for a reliable rescue.
-
-Getting a solid home fix, and having a stable altitude before takeoff, is essential.  Typically this takes 30-40 seconds after the satellite count stabilises.  
 
 ## Important notes:
 
@@ -62,7 +57,9 @@ Getting a solid home fix, and having a stable altitude before takeoff, is essent
 
 - **Always ensure that level mode hovers flat and true before taking off**.  If the quad drifts sideways during return, it's usually because the accelerometer has a roll offset.
 
-- **Always ensure the GPS unit has a solid satellite lock before relying on GPS Rescue**.  Get least 8 satellites, and preferably 10, as seen in the OSD.  Then wait another 30-60s before arming.  You may want to power the GPS via a USB power pack to avoid draining the main batteries.  Monitoring the stability of the displayed altitude for 10-15s after arming, or checking that the `osd_gps_sats_show_hdop` value (thanks @zzyzx) gets close to, or below, 1.0, may be useful indicators of adequate accuracy.  
+- **When adding a GPS module and setting it up, it should always be checked functionally, outdoors, with a laptop and an internet connection.**  Find out how long it takes to acquire the satellites, how many satellites are found at your location, and whether enabling Galileo with `set GPS_UBLOX_USE_GALILEO = ON` improves the number of satellites found.  Check how long it takes for the altitude reading to stabilise after the sat count stabilises.  
+
+- **Before takeoff, always ensure the GPS unit returns solid position readings**.  Get least 8 satellites, and preferably 10, as seen in the OSD.  Then wait another 30-60s before arming.  You may want to power the GPS via a USB power pack to avoid draining the main batteries while waiting for the position to stabilise.  Being able to arm, and seeing the blue flashing light, do not mean that the home position is sufficiently accurate enough for a precise landing.  A better test is to arm but not take off, and confirm in the OSD that displayed altitude is stable for the first 10-15s after arming.  Additionally, displaying the `osd_gps_sats_show_hdop` value in the OSD gets close to, or below, 1.0, is a good indicator of a solid fix (thanks @zzyzx).
 
 - **At the start of a mission-critical flight, confirm normal GPS Rescue behaviour a by doing a close-range test rescue with a switch**.  The GPS Rescue Mode switch will immediately enter GPS Rescue.  A failsafe switch can include the stage 1 period as well, and is more realistic.  You can enter and leave GPS Rescue with a switch with immediate effect.  This makes field checking easy.
 
