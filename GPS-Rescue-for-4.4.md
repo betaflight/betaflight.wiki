@@ -52,7 +52,9 @@ Level mode must be configured and the craft must hover steady and level.
 
 ## GPS hardware
 
-This table lists GPS modules that we have first hand experience with.  We recommend getting one that works with UBlox at 10hz.
+This table lists GPS modules that we have first hand experience with.  
+We recommend getting one that works with UBlox at 10hz and has hot start capability.
+A magnetometer is useful only if the GPS unit can be mounted well away from any other electronics.
 
 | Module | Ublox | 10hz | Hot Start | Mag | Notes |
 | ------ | ----- | ---- | ------- | --- | ----- |
