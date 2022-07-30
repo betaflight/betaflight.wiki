@@ -42,12 +42,21 @@ Level mode must be configured and the craft must hover steady and level.
 ## Hardware requirements
 
 - A properly trimmed accelerometer and known hover throttle values
-- A working GPS module.  Modern UBlox units work well.  If the unit has a backup battery, it will regain satellites during repeated power cycles much more quickly.  We get good results with UBlox capable units. `set GPS_PROVIDER = GPS_UBLOX` enables `UBLOX` mode (the default); if the GPS doesn't support `UBLOX`, try `NMEA`.  NMEA can update very slowly, and may cause erratic flight behaviour or rescue failure.
+- A working GPS module.  Modern UBlox units work well.  Check that they support Ublox, 10hz updates, and that they have a backup battery, so that it will regain satellites during repeated power cycles much more quickly.  
+- `set GPS_PROVIDER = GPS_UBLOX` enables `UBLOX` mode.  This is recommended and is now the default.
+- if the GPS doesn't support `UBLOX`, try `NMEA`, but we don't get good results with NMEA because it often updates very slowly, and may cause erratic flight behaviour or rescue failure.
 
-If a Baro is present, it may improve IMU altitude estimations, but typically doesn't make much difference.  Be sure to put soft foam over it to prevent wind noise from messing with the readings.
+- If a Baro is present, it may improve IMU altitude estimations, but at present (we are working on it!), baro integration doesn't make much difference.  Test with, and without, and if you don't notice any difference, turn it off.  Be sure to put soft foam over the Baro to prevent wind noise from messing with the readings.
 
-If a Compass (mag, or magnetometer) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Compasses must be positioned well away from magnetic fields, including those from current flowing through wires.  Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.  On most small drones it is too noisy to be useful.  
+- If a Compass (mag, or magnetometer) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Compasses must be positioned well away from magnetic fields, including those from current flowing through wires.  This is very difficult on small machines. Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.  On most small drones it is too noisy to be useful.  
 
+## Hardware modules and notes:
+
+| Module | Ublox | 10hz | Hot Start | Mag | Notes |
+| ------ | ----- | ---- | ------- | --- | ----- |
+| Matek SAM-M8Q | yes | yes | yes | No | works well |
+| Matek M8Q-5883 | yes | yes | yes | QMC5883L | works well, mag noisy unless placed carefully |
+| iFlight M8Q-5883 V2 | yes | yes | yes | QMC5883L | works well, minor spikes in GPS position, mag noisy unless placed carefully |
 
 ## Important notes:
 
@@ -98,8 +107,9 @@ Notes:
 - Throttle is adjusted either side of the set `GPS_RESCUE_THROTTLE_HOVER` value, within limits set by `GPS_RESCUE_THROTTLE_MIN` and `GPS_RESCUE_THROTTLE_MAX`, at all phases of the rescue, to control altitude using PID controller that includes an acceleration element.  Throttle is dynamically adjusted according to the angle of the craft (the angle away from horizontal).
 - Pitch angle controls forward velocity, and becomes active, at half max rate, during the `ASCEND` phase, is fully active once the error angle to home is less than 45 degrees in `ROTATE` phase, and stays fully active until `LANDING` phase, when it again is reduced to half rate.
 - Roll is added to yaw only at lower yaw rates, and is essential to deal with heading drift due to wind.  It is active only during `FLY HOME` and `DESCEND` phases.
-- During landing mode, the quad can rotate, and will pitch forward and backward to try to land exactly at the home point.  If the GPS has drifted 
-- Auto-Disarm is triggered by the accelerometer transient associated with touch-down with the ground.  The threshold is not user-adjustable.  It is only active after the altitude falls below the `GPS_RESCUE_LANDING_ALT` value in `DESCEND` mode.  If the altitude has drifted high, so that the craft hits the ground but the GPS thinks it is still high in the sky, it will not disarm on impact.  If that happens, the landing sanity check should disarm the craft after about 10s (if the pilot has not done so).
+- During `DESCEND` phase, the craft tries to stay on the edge of a cylinder that is 2m away from the estimated landing point.  It will point towards home while attempting to stay 2m out.  The 2m distance is intended to minimise the risk of overshooting home, which then requires a 180 degree turn.  In windy situations the craft will typically descend on the down-wind side of the 2m cylinder, and may sit on an equilibrium point further than 2m out.
+- During landing mode, the quad can rotate, and will pitch forward and backward to try to land 2m out from the home point.  If the GPS has drifted, the final distance to home and direction to home indicate where the GPS thinks 'home' is at the time of landing.
+- Auto-Disarm is triggered by the accelerometer spike associated with touch-down with the ground.  The threshold is not user-adjustable.  It is only active after the altitude falls below the `GPS_RESCUE_LANDING_ALT` value in `DESCEND` mode.  If the altitude has drifted high, so that the craft hits the ground but the GPS thinks it is still high in the sky, it will not disarm on impact.  If that happens, the landing sanity check should disarm the craft after about 10s (if the pilot has not done so).
 - A `DO_NOTHING` phase, which is a flat hover with a 10s limit, is sometimes applied in switch induced rescues that experience a fatal sanity check error, to give time for the pilot to reverse the switch rather than immediately disarming.  Should a pilot notice a failure to follow the above sequence during a stick induced Rescue, they should immediately recover control to avoid the disarm.
 
 ## Altitude configuration
