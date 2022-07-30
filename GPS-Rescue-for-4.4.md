@@ -50,7 +50,7 @@ Level mode must be configured and the craft must hover steady and level.
 
 - If a Compass (mag, or magnetometer) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Compasses must be positioned well away from magnetic fields, including those from current flowing through wires.  This is very difficult on small machines. Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.  On most small drones it is too noisy to be useful.  
 
-## Hardware modules and notes:
+## Hardware modules:
 
 | Module | Ublox | 10hz | Hot Start | Mag | Notes |
 | ------ | ----- | ---- | ------- | --- | ----- |
