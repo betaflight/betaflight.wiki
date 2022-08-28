@@ -272,6 +272,8 @@ This option is intended only for testing purposes.
 
 There are 4 debugs for GPS Rescue, of which the `GPS_RESCUE_TRACKING` debug gives a good overview of set vs achieved altitude and velocity.
 
+Heading information is always logged.  Compass accuracy can be tested by enabling it, disabling GPS and accelerometer, making a log, and checking the heading info.  There is no dedicated compass debug.
+
 | Name | Debug0 | Debug1 | Debug2 | Debug3 |
 | ---- | ------ | ------ | ------ | ------ |
 | GPS_RESCUE_THROTTLE | Throttle P | Throttle D | Current craft altitude, cm | Target altitude cm |
