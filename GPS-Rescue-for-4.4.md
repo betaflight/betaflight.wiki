@@ -280,6 +280,36 @@ Heading information is always logged.  Compass accuracy can be tested by enablin
 | GPS_RESCUE_VELOCITY | Velocity P | Velocity D | Current craft velocity cm/s | Target velocity cm/s |
 | GPS_RESCUE_TRACKING | Velocity to home cm/s | Target velocity cm/s | Current craft altitude cm | Target altitude cm |
 | GPS_RESCUE_HEADING | Yaw rescue rate deg/s * 10 | Roll angle degrees * 1000 | estimated craft heading deg * 10 | estimated angle to home |
+| RTH | Pitch angle of quad | Rescue Phase | Rescue failure code | seconds failing sanity (*100) + seconds low sats |
 
+Rescue Phase codes
+```
+0    RESCUE_IDLE,
+1    RESCUE_INITIALIZE,
+2    RESCUE_ATTAIN_ALT,
+3    RESCUE_ROTATE,
+4    RESCUE_FLY_HOME,
+5    RESCUE_DESCENT,
+6    RESCUE_LANDING,
+7    RESCUE_ABORT,
+8    RESCUE_COMPLETE,
+9    RESCUE_DO_NOTHING
+```
+
+Rescue Failure codes:
+```
+0    RESCUE_HEALTHY,
+1    RESCUE_FLYAWAY,
+2    RESCUE_GPSLOST,
+3    RESCUE_LOWSATS,
+4    RESCUE_CRASH_FLIP_DETECTED,
+5    RESCUE_STALLED,
+6    RESCUE_TOO_CLOSE,
+7    RESCUE_NO_HOME_POINT
+```
+
+Seconds failing is calculated so that:
+- values in the hundreds indicate the time in seconds that the sanity timer accumulated
+- values in digits indicate the accumulated low sat timer values
 
 <HR>
