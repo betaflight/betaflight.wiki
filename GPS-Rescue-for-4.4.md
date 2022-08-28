@@ -34,10 +34,10 @@ Level mode must be configured and the craft must hover steady and level.
 
 ## Known issues
 
-- Heading may occasionally be very wrong, right at the start.  Sometimes it takes several seconds to point directly to home.  This seems to happen if there hasn't recently been enough clean forward flight time for the IMU to correctly determine the heading of the quad from the GPS data alone.  
-- GPS units configured to use NMEA often update only once per second, or even slower.  This makes GPS Rescue very jerky, and almost unusuable. It's better to use UBlox, which by default return data regularly at 5 times a second.
-- SBAS mode may cause problems with reliable GPS data, and may not function in some regions; if so, try setting SBAS mode off.
-- The flight home has visible 'steps' in pitch with each new GPS data point.  This is normal, and due to the large time intervals between GPS data points.
+- **Heading** may be very wrong, right at the start.  Check the arrow in the OSD!  Sometimes it takes several seconds to point directly to home.  Make sure to do some clean, medium speed forward flight time for the IMU to correctly determine the heading of the quad from the GPS data alone.  Do not enable the Compass unless it is calibrated and confirmed, by logging, to show useful data.
+- **Use UBlox**.  GPS units configured to use NMEA often update only once per second, or even slower.  This makes GPS Rescue very jerky, and almost unusuable. It's better to use UBlox, which by default return data regularly at 5 times a second.
+- **SBAS** mode may cause problems with reliable GPS data, and may not function in some regions; if so, try setting SBAS mode off.
+- **Steps** in flight are normal, and due to the large time intervals between GPS data points.
 
 ## Hardware requirements
 
