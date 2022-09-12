@@ -34,7 +34,7 @@ Level mode must be configured and the craft must hover steady and level.
 
 ## Known issues
 
-- **Heading** may be very wrong, right at the start.  Check the arrow in the OSD!  Sometimes it takes several seconds to point directly to home.  Make sure to do some clean, medium speed forward flight time for the IMU to correctly determine the heading of the quad from the GPS data alone.  Do not enable the Compass unless it is calibrated and confirmed, by logging, to show useful data.
+- **Heading** may be wrong, right at the start.  Check the arrow in the OSD!  Sometimes it takes several seconds to point directly to home.  Make sure to do some clean, medium speed forward flight time for the IMU to correctly determine the heading of the quad from the GPS data.  - **Do not enable the Compass** _unless_ it has been properly calibrated and the data confirmed, by logging, to be useful and accurate.
 - **Use UBlox**.  GPS units configured to use NMEA often update only once per second, or even slower.  This makes GPS Rescue very jerky, and almost unusuable. It's better to use UBlox, which by default return data regularly at 5 times a second.
 - **SBAS** mode may cause problems with reliable GPS data, and may not function in some regions; if so, try setting SBAS mode off.
 - **Steps** in flight are normal, and due to the large time intervals between GPS data points.
@@ -46,7 +46,7 @@ Level mode must be configured and the craft must hover steady and level.
 - `set GPS_PROVIDER = GPS_UBLOX` enables `UBLOX` mode.  This is recommended and is now the default.
 - if the GPS doesn't support `UBLOX`, try `NMEA`, but we don't get good results with NMEA because it often updates very slowly, and may cause erratic flight behaviour or rescue failure.
 
-- If a Baro is present, it may improve IMU altitude estimations, but at present (we are working on it!), baro integration doesn't make much difference.  Test with, and without, and if you don't notice any difference, turn it off.  Be sure to put soft foam over the Baro to prevent wind noise from messing with the readings.
+- If a Baro is present, it will improve IMU altitude estimations significantly.  We recommend enabling Baro by default.  
 
 - If a Compass (mag, or magnetometer) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Compasses must be positioned well away from magnetic fields, including those from current flowing through wires.  This is very difficult on small machines. Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.  On most small drones it is too noisy to be useful.  
 
@@ -64,17 +64,21 @@ A magnetometer is useful only if the GPS unit can be mounted well away from any 
 
 ## Important notes:
 
-- **Do your first GPS Rescue test with switch initiation at close range over soft grass!**
+- **Do a LOT of GPS Rescue tests with switch initiation at close range over soft grass!**  Then do them with true failsafe also up close!
 
-- **Remember to set the GPS Rescue Hover throttle value accurately!**   The correct value makes the quad climb while in level mode with the heaviest battery you plan to use.  The right value can be estimated by setting Failsafe Stage 1 to Level mode, and then set the throttle value to a value that gets it to climb while in stage 1.  
+- **Remember to set the GPS Rescue Hover throttle value accurately!**   The correct value makes the quad hover, or very slowly descend, while in level mode with the heaviest battery you plan to use.  The best value can be estimated by setting Failsafe Stage 1 to Level mode, and then set the throttle value to a value that gets it to climb while in stage 1.
+
+- **Remember to set the Stage 1 throttle value manually to a hover value!**   (See below).  When entering a true RF loss failsafe, the quad will use the Stage 1 settings for throttle during the Stage 1 period while hoping to recover signal.  If the Stage 1 throttle channel value is set to 'Auto' you will immediately fall from the sky.  Set it to a hover value so that it won't do anything bad before starting the rescue.
 
 - **Always ensure that level mode hovers flat and true before taking off**.  If the quad drifts sideways during return, it's usually because the accelerometer has a roll offset.
 
 - **When adding a GPS module and setting it up, it should always be checked functionally, outdoors, with a laptop and an internet connection.**  Find out how long it takes to acquire the satellites, how many satellites are found at your location, and whether enabling Galileo with `set GPS_UBLOX_USE_GALILEO = ON` improves the number of satellites found.  Check how long it takes for the altitude reading to stabilise after the sat count stabilises.  
 
-- **Before takeoff, always ensure the GPS unit returns solid position readings**.  Get least 8 satellites, and preferably 10, as seen in the OSD.  Then wait another 30-60s before arming.  You may want to power the GPS via a USB power pack to avoid draining the main batteries while waiting for the position to stabilise.  Being able to arm, and seeing the blue flashing light, do not mean that the home position is sufficiently accurate enough for a precise landing.  A better test is to arm but not take off, and confirm in the OSD that displayed altitude is stable for the first 10-15s after arming.  Additionally, displaying the `osd_gps_sats_show_hdop` value in the OSD gets close to, or below, 1.0, is a good indicator of a solid fix (thanks @zzyzx).
+- **Before takeoff, always ensure the GPS unit returns solid position readings**.  At least 8 satellites are needed to arm.  10 is preferable, as seen in the OSD.  Then wait another 30-60s before arming while watching altitude estimate.  It should stabilise before takeoff.  Do not rely on the blue light on the OSD.  It will flash on a position lock, but that is not the same as having a home lock.
 
-- **At the start of a mission-critical flight, confirm normal GPS Rescue behaviour a by doing a close-range test rescue with a switch**.  The GPS Rescue Mode switch will immediately enter GPS Rescue.  A failsafe switch can include the stage 1 period as well, and is more realistic.  You can enter and leave GPS Rescue with a switch with immediate effect.  This makes field checking easy.
+- **Ensure you have a Home Lock before trying to return**.  After arming, make sure the OSD shows the home icon, distance to home, and the home arrow points to home.  Optionally, displaying the `osd_gps_sats_show_hdop` value in the OSD gets close to, or below, 1.0, is a good indicator of a solid fix (thanks @zzyzx).
+
+- **At the start of a mission-critical flight, confirm normal GPS Rescue behaviour a by doing a close-range test rescue with a switch**.  You can enter and leave GPS Rescue with a switch with immediate effect.  This makes field checking easy.
 
 - **Think carefully about the `GPS_SET_HOME_POINT_ONCE` option**. Resetting the home point on every new arm is OK for testing and normal use.  Each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  If your craft disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to not arm until you are sure you have a solid home position estimate.  Be patient when using the first arm only method.
 
