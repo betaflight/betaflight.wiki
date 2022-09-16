@@ -6,7 +6,7 @@ GPS Rescue is an advanced safety feature that can autonomously fly the craft hom
 
 When activated, the craft should, sequentially:
 - enable level mode and climb to a defined altitude, at a configurable rate, 
-- rotate at 90 deg/s until pointing towards home, 
+- rotate at 180 deg/s until pointing towards home, 
 - pitch forward and fly towards home at a user-configurable speed,
 - when close enough, descend at a configurable rate,
 - reduce forward velocity as it approaches home
@@ -21,7 +21,11 @@ Typical applications include
 
 ## Important:
 
-You must test GPS Rescue very carefully before relying on it.  
+Only use the CLI to make changes!  The 4.3 Configurator is not aware of the changes to the GPS Rescue control parameters!
+
+You must test GPS Rescue, first with a switch, very carefully before relying on it.  
+
+If a switch-induced Rescue test has a problem, or seems to do nothing, DO NOT DISARM IN PANIC!  Undo the Rescue switch promptly and you'll get full control back.
 
 Even if you do everything right, GPS Rescue may not bring the craft home.
 
@@ -126,30 +130,36 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RES
 
 | GPS_RESCUE_ALT_MODE | Notes |
 | --- | ----------- |
-| `MAX_ALT` | The default.  Craft will climb to the highest altitude attained in the flight, plus `GPS_RESCUE_ALT_BUFFER` in metres. Useful when the pilot climbs over the highest objects in the flight path before risking the failsafe. |  
+| `MAX_ALT` | The default.  Craft will climb to the highest altitude attained in the flight, plus `GPS_RESCUE_INITAL_CLIMB` in metres. Useful when the pilot climbs over the highest objects in the flight path before risking the failsafe. |  
 | `FIXED_ALT` | Craft will climb to the height configured by the `GPS_RESCUE_INITIAL_ALT` value in metres. Useful if flying low around trees or buildings, when set to a height that will clear them. |
-| `CURRENT_ALT` | Craft will climb `GPS_RESCUE_ALT_BUFFER` higher than the altitude when the rescue starts. Useful for testing or in an emergency 'panic' switch application.|
+| `CURRENT_ALT` | Craft will climb `GPS_RESCUE_INITAL_CLIMB` higher than the altitude when the rescue starts. Useful for testing or in an emergency 'panic' switch application.|
 
 
 ## Settings
 
 | Item | Notes |
 | --- | ----------- |
-| `GPS_RESCUE_ANGLE` | Maximum allowed pitch and roll angle, in degrees, during a rescue.  May need to be increased if the craft has difficulty maintaining forward velocity against strong winds with the default value. |
-| `GPS_RESCUE_DESCENT_DIST` | The distance from home at which the craft starts to descend, in metres. |
-| `GPS_RESCUE_MIN_DTH` | The minimum distance from home required before a GPS Rescue can be initiated, in metres. |
-| `GPS_RESCUE_LANDING_ALT` | The altitude above take-off point when auto-disarming is activated during descent, in metres. |
+| `GPS_RESCUE_MIN_START_DIST` | The minimum distance from home required before a GPS Rescue can be initiated, in metres. |
+| `GPS_RESCUE_ALT_MODE ` | The return altitude mode, which determines the altitude settings to use for the return flight. |
+| `GPS_RESCUE_INITAL_CLIMB` | The amount of height to climb, above either current or max altitude (as set by `GPS_RESCUE_ALT_MODE`), in metres. |
+| `GPS_RESCUE_ASCEND_RATE ` | Target climb rate in cm/s during the `ASCEND` phase.  Can be increased to speed up the climb, if desired.  | 
+| `GPS_RESCUE_RETURN_ALT` | When in `FIXED_ALT` mode, the altitude to return at, in metres above take-off altitude. |
 | `GPS_RESCUE_GROUND_SPEED`| The target velocity (in the direction of home) for the return flight, in cm/s. |
+| `GPS_RESCUE_PITCH_ANGLE_MAX` | Maximum allowed pitch (and roll) angle, in degrees, during a rescue.  May need to be increased above default value if the craft has difficulty maintaining forward velocity against strong winds. |
 | `GPS_RESCUE_ROLL_MIX` | The relative amount of roll included when the quad yaws during the return flight.  100 means the normal amount, zero means none. |
+| `GPS_RESCUE_DESCENT_DIST` | The distance from home at which the craft starts to descend, in metres. |
+| `GPS_RESCUE_DESCEND_RATE ` | Target descend rate in cm/s during the `DESCEND` and `LANDING` phases.  The descent rate at the start of the the `DESCEND` phase can be up to twice this value, reducing to equal the set value by the time the craft is landing.  |
+| `GPS_RESCUE_LANDING_ALT` | The altitude above take-off point when auto-disarming is activated during descent, in metres. |
 | `GPS_RESCUE_THROTTLE_MIN` | The lowest throttle value that can be applied by the GPS Rescue code.  This usually does not require any modification.  | 
 | `GPS_RESCUE_THROTTLE_MAX` | The highest throttle value that can be applied by the GPS Rescue code.  This is unlikely to need increasing unless the quad is very heavy.  | 
-| `GPS_RESCUE_ASCEND_RATE ` | Target climb rate in cm/s during the `ASCEND` phase.  Can be increased to speed up the climb, if desired.  | 
-| `GPS_RESCUE_DESCEND_RATE ` | Target descend rate in cm/s during the `DESCEND` and `LANDING` phases.  The descent rate at the start of the the `DESCEND` phase can be up to twice this value, reducing to equal the set value by the time the craft is landing.  |
 | `GPS_RESCUE_THROTTLE_HOVER ` | The hover throttle value that approximates the value required during the fly home phase, or will result in a steady slow climb in level mode.  This is the basic throttle value about which the throttle PIDs vary throttle (within limits).  It is important to set this value correctly, to ensure that the craft climbs when first initiating a rescue. |
 | `GPS_RESCUE_SANITY_CHECKS` | See the Sanity checks section |
-| `GPS_RESCUE_MIN_SATS` | When the number of satellites is less than half this value during a rescue, the `SATS_LOW` sanity check will start timing out.  This value currently does not influence whether or not the quad can be armed or whether the rescue can be initiated |
-| `GPS_RESCUE_ALLOW_ARMING_WITHOUT_FIX` | Option that permits arming without a home fix (never do this, see below) |
 | `GPS_RESCUE_USE_MAG` | Use magmetometer (compass) data to improve heading accuracy.  Do not enable this unless the mag is calibrated and a log shows high-quality noise free compass data.  | 
+| `GPS_RESCUE_ALLOW_ARMING_WITHOUT_FIX` | Option that permits arming without a home fix (never do this, see below) |
+| `GPS_REQUIRED_SATS` | The number of satellites required, as well as a 3D fix, for the Home point to be set, and to permit arming when GPS Rescue is configured. Setting this to lower values risks poor GPS control. |
+| `GPS_MINIMUM_SATS` | The number of satellites below which low sat count sanity checks will apply.  Default is 4 because with less than 4 we have no 3D fix and cannot control altitude from GPS alone.  With a Baro this could be set to 3, since Baro can provide altitude with only a 2D GPS fix, but this possibility has not been tested. |
+| `ALTITUDE_LPF` | The cutoff value in Hz * 100 that will be used to smooth the altitude value |
+| `ALTITUDE_D_LPF` | The cutoff value in Hz * 100 that will be used to smooth the altitude derivative (vertical velocity) value.  This also smooths the Vario signal at present.  |
 
 
 ## PID Tuning suggestions:
