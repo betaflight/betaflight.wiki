@@ -126,12 +126,12 @@ Notes:
 
 ## Altitude configuration
 
-The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_INITIAL_ALT` and `GPS_RESCUE_ALT_BUFFER` values, determine the target altitude for the flight home, as follows:
+The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_RETURN_ALT` and `GPS_RESCUE_INITIAL_CLIMB` values, determine the target altitude for the flight home, as follows:
 
 | GPS_RESCUE_ALT_MODE | Notes |
 | --- | ----------- |
-| `MAX_ALT` | The default.  Craft will climb to the highest altitude attained in the flight, plus `GPS_RESCUE_INITAL_CLIMB` in metres. Useful when the pilot climbs over the highest objects in the flight path before risking the failsafe. |  
-| `FIXED_ALT` | Craft will climb to the height configured by the `GPS_RESCUE_INITIAL_ALT` value in metres. Useful if flying low around trees or buildings, when set to a height that will clear them. |
+| `MAX_ALT` | The default.  Craft will climb to the highest altitude previously attained since arming, plus the `GPS_RESCUE_INITAL_CLIMB` height, in metres. Useful when the pilot climbs over the highest objects in the flight path before risking the failsafe. |  
+| `FIXED_ALT` | Craft will return at the exact height configured by the `GPS_RESCUE_RETURN_ALT` value in metres. Useful if flying low around trees or buildings, when set to a known height that will clear them. |
 | `CURRENT_ALT` | Craft will climb `GPS_RESCUE_INITAL_CLIMB` higher than the altitude when the rescue starts. Useful for testing or in an emergency 'panic' switch application.|
 
 
