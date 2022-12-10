@@ -9,6 +9,13 @@ Please contribute to this article to help others make git easier to use.
 
     git clone https://github.com/yourname/betaflight.git
 
+## Core configuration
+
+    git config core.autocrlf input
+    git config core.safecrlf warn
+    git config core.whitespace cr-at-eol
+    git config core.filemode false
+
 ## Global configuration
 
 Please configure this to have the correct author in your commits
