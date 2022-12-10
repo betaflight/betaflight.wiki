@@ -11,10 +11,10 @@ Please contribute to this article to help others make git easier to use.
 
 ## Core configuration
 
-    git config core.autocrlf input
-    git config core.safecrlf warn
-    git config core.whitespace cr-at-eol
-    git config core.filemode false
+    git config --global core.autocrlf input
+    git config --global core.safecrlf warn
+    git config --global core.whitespace cr-at-eol
+    git config --global core.filemode false
 
 ## Global configuration
 
