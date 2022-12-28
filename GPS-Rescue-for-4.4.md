@@ -156,7 +156,7 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_RETURN_ALT` and `GPS_RESC
 | `GPS_RESCUE_SANITY_CHECKS` | See the Sanity checks section |
 | `GPS_RESCUE_USE_MAG` | Use magmetometer (compass) data to improve heading accuracy.  Do not enable this unless the mag is calibrated and a log shows high-quality noise free compass data.  | 
 | `GPS_RESCUE_ALLOW_ARMING_WITHOUT_FIX` | Option that permits arming without a home fix (never do this, see below) |
-| `GPS_RESCUE_MIN_SATS` | The number of satellites required, as well as a 3D fix, for the Home point to be set, and to permit arming when GPS Rescue is configured. Setting this to lower values risks poor GPS control. Default is 4 because with less than 4 we have no 3D fix and cannot control altitude from GPS alone.  With a Baro this could be set to 3, since Baro can provide altitude with only a 2D GPS fix, but this possibility has not been tested. |
+| `GPS_RESCUE_MIN_SATS` | Value 5 - 50. The number of satellites required, as well as a 3D fix, for the Home point to be set, and to permit arming when GPS Rescue is configured. Setting this to lower values risks poor GPS control. Default is 8 and with less than 5 we have no 3D fix and cannot control altitude from GPS alone.  With a Baro this could be set to 5, since Baro can provide altitude with only a 2D GPS fix, but this possibility has not been tested. |
 | `ALTITUDE_LPF` | The cutoff value in Hz * 100 that will be used to smooth the altitude value |
 | `ALTITUDE_D_LPF` | The cutoff value in Hz * 100 that will be used to smooth the altitude derivative (vertical velocity) value.  This also smooths the Vario signal at present.  |
 
