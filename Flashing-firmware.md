@@ -31,19 +31,19 @@ Betaflight 4.4 is pushing the limits of flash size on 512K targets.
 To extend support we introduce cloud builds where we define the options needed for our build to reduce flash size and even enable us to use features only available for 1M targets before.
 
 
-## Target defines
+### Target defines
 
 We have defines for `GYRO`, `ACC`, `BARO`, `FLASH`, `SDCARD` or `MAX7456` in the target configuration.
 
 _Note: If we are missing any information please reach out on Discord to help us add any missing defines to the configuration._
 
 
-## Radio Protocols
+### Radio Protocols
 
 Select the receiver protocol used. 
 
 
-## Telemetry Protocols
+### Telemetry Protocols
 
 Select the telemetry protocol used. For CRSF or GHST protocols this is included by default to ease configuraton.
 
@@ -51,7 +51,7 @@ Note that ExpressLRS uses CRSF protocol.
 SPI configuration is done in the target.
 
 
-## Other Options
+### Other Options
 
 | Option | Description |
 | :--- | :--- |
@@ -67,12 +67,12 @@ SPI configuration is done in the target.
 | VTX | Enable VTX |
 
 
-## Motor Protocol
+### Motor Protocol
 
 Select ESC protocol being used. DShot is default.
 
 
-## Custom Defines
+### Custom Defines
 
     BATTERY_CONTINUE
     DASHBOARD
