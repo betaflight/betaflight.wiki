@@ -4,6 +4,7 @@
 
 * Upgrade to the latest Betaflight Configurator.
 * Before upgrading always save a `diff` of the current configuration. Using `status` command you get some info about hardware being used.
+* You can also save a `diff` using Presets tab using the `save backup` button.
 
 _Note: Configurator only supports Betaflight version 4.0 and beyond. Older versions only have access to the firmware flasher tab or CLI._
 
