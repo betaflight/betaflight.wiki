@@ -1,4 +1,3 @@
-# Flashing firmware
 
 ### Prepararation
 
