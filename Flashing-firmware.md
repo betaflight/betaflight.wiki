@@ -73,13 +73,17 @@ Select ESC protocol being used. DShot is default.
 
 ### Custom Defines
 
-    BATTERY_CONTINUE
-    DASHBOARD
-    EMFAT_AUTORUN
-    EMFAT_ICON
-    ESCSERIAL_SIMONK
-    GPS_PLUS_CODES
-    SERIAL_4WAY_SK_BOOTLOADER
+You can add a custom define to bake into the build:
+
+| Define | Description |
+| :--- | :--- |
+| BATTERY_CONTINUE | See https://github.com/betaflight/betaflight/pull/11084 |
+| DASHBOARD | OSD Dashboard |
+| EMFAT_AUTORUN | Adds FAT emulation for onboard flash or MSC |
+| EMFAT_ICON | Adds (Windows) icon for FAT Emulation |
+| ESCSERIAL_SIMONK | Adds support for SimonK ESC Firmware |
+| GPS_PLUS_CODES | Use Open Location Code |
+| SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
 
 _Note: See also https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-unified-targets_
 
