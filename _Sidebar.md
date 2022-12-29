@@ -50,6 +50,7 @@
  - [Barometer Configuration for 3.2](Barometer-Configuration-(3.2))
  - [Buzzer Mute Mode](Buzzer-Mute-Mode)
  - [Changes to the LED_STRIP functionality in 3.2](LED-Strip-functionality)
+ - [Flashing Firmware and Cloud Build](Flashing-firmware)
  - [Flight Controller / Gyro Orientation](Flight-Controller-Gyro-Orientation)
  - [GPS Rescue mode for 4.4](GPS-Rescue-for-4.4)
  - [GPS Rescue mode for 4.1 to 4.3](GPS-Rescue-Mode-for-4.1-to-4.3)
