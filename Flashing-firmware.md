@@ -1,26 +1,27 @@
 
-# Prepararation
+## Prepararation
 
 * Upgrade to the latest Betaflight Configurator.
 * Before upgrading always save a `diff` of the current configuration. Using `status` command you get some info about hardware being used.
 * You can also save a `diff` using Presets tab using the `save backup` button.
+* Except `master` and `profile` most settings should be able to migrate from a previous version.
+
 
 _Note: Configurator only supports Betaflight version 4.0 and beyond. Older versions only have access to the firmware flasher tab or CLI._
 
 
-# Flashing
+## Flashing
 
-Always use `Full Chip Erase` unless instructed otherwise. Except `master` and `profile` most settings should be able to migrate from a previous version.
+| Type | Version |
+| :--- | :--- |
+| Release | Stable | None |
+| Candidate | Preview | 
+| Development | Test |
+
+* After selecting a build type select the board using the list or use the `Auto-detect` button.
+* Always use `Full Chip Erase` unless instructed otherwise.
 
 _Note: Using `Show Release Candidates` with `Expert Mode` enabled gives access to development builds_
-
-
-## Local flashing
-
-To flash local development firmware with optional custom configuration:
-
-1. Use the `Load Firmware online` to load a target configuration file or click `Auto-detect` or when in `DFU` mode select a board manually.
-2. Using the same button to load a local hex file.
 
 
 ## Cloud Build
@@ -88,7 +89,15 @@ You can add a custom define to bake into the build:
 _Note: See also [hardware defines](https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-unified-targets)_
 
 
-# Troubleshooting
+## Local flashing
+
+To flash local development firmware with optional custom configuration:
+
+1. Use the `Load Firmware local` button to load target configuration or click `Auto-detect` or when in `DFU` mode select a board manually.
+2. Using the same button to load a local hex file.
+
+
+## Troubleshooting
 
 - Use a good quality data cable.
 - Try disconnecting all cables from your PC first, try rebooting, other ports, upgrade drivers.
