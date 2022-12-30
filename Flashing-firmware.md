@@ -1,5 +1,5 @@
 
-### Prepararation
+# Prepararation
 
 * Upgrade to the latest Betaflight Configurator.
 * Before upgrading always save a `diff` of the current configuration. Using `status` command you get some info about hardware being used.
@@ -8,14 +8,14 @@
 _Note: Configurator only supports Betaflight version 4.0 and beyond. Older versions only have access to the firmware flasher tab or CLI._
 
 
-## Flashing
+# Flashing
 
 Always use `Full Chip Erase` unless instructed otherwise. Except `master` and `profile` most settings should be able to migrate from a previous version.
 
 _Note: Using `Show Release Candidates` with `Expert Mode` enabled gives access to development builds_
 
 
-### Local flashing
+## Local flashing
 
 To flash local development firmware with optional custom configuration:
 
@@ -25,7 +25,7 @@ To flash local development firmware with optional custom configuration:
 
 ## Cloud Build
 
-Betaflight 4.4 is pushing the limits of flash size on 512K targets.
+Betaflight 4.4 pushes the limits of flash size on 512K targets.
 
 To extend support we introduce cloud builds where we define the options needed for our build to reduce flash size and even enable us to use features only available for 1M targets before.
 
@@ -77,7 +77,7 @@ You can add a custom define to bake into the build:
 
 | Define | Description |
 | :--- | :--- |
-| BATTERY_CONTINUE | See https://github.com/betaflight/betaflight/pull/11084 |
+| BATTERY_CONTINUE | See [#11084](https://github.com/betaflight/betaflight/pull/11084) |
 | DASHBOARD | OSD Dashboard |
 | EMFAT_AUTORUN | Adds FAT emulation for onboard flash or MSC |
 | EMFAT_ICON | Adds (Windows) icon for FAT Emulation |
@@ -85,6 +85,16 @@ You can add a custom define to bake into the build:
 | GPS_PLUS_CODES | Use Open Location Code |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
 
-_Note: See also https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-unified-targets_
+_Note: See also [hardware defines](https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-unified-targets)_
+
+
+# Troubleshooting
+
+- Use a good quality data cable.
+- Try disconnecting all cables from your PC first, try rebooting, other ports, upgrade drivers.
+- Try DFU mode (use boot button on FC while plugging in, use `Activate Boot Loader / DFU` button in setup tab or use `bl` command in CLI.
+- Linux needs configuration to allow flashing.
+- MacOS or Windows does not need any drivers.
+- Try IRC Driver Fix or Zadig.
 
 
