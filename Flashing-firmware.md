@@ -94,7 +94,7 @@ You can add a custom define to bake a feature into the build which would not fit
 | GPS_PLUS_CODES | Use Open Location Code |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
 
-## Cloud build errors or device missing
+## Cloud build issues or device missing
 
 As we covered 75% of the targets we can't find relevant information for some boards.
 When the necessary defines are missing in the target config please take the following steps.
@@ -102,7 +102,7 @@ When the necessary defines are missing in the target config please take the foll
 * In preparation you should know the output of the status command.
 * Check the build log.
 * Add the needed drivers using the `Custom Defines` field. See [list of hardware defines](https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-unified-targets)
-* Check our Discord Support Forum to get the config updated
+* Check #cloud-build-issues on Discord to get the config updated.
 
 
 ## Local flashing
