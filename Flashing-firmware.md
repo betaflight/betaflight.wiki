@@ -1,5 +1,5 @@
 
-## Prepararation
+## Preparation
 
 * Upgrade to the latest Betaflight Configurator.
 * Before upgrading always save a `diff` of the current configuration. Using `status` command you get some info about hardware being used.
@@ -24,7 +24,7 @@ _Note: Configurator only supports Betaflight version 4.0 and beyond. Older versi
 _Note: Using `Show Release Candidates` with `Expert Mode` enabled gives access to development builds_
 
 
-## Cloud Build
+## Cloud build
 
 Betaflight 4.4 pushes the limits of flash size on 512K targets.
 
@@ -38,7 +38,7 @@ We have defines for `GYRO`, `ACC`, `BARO`, `FLASH`, `SDCARD` or `MAX7456` in the
 _Note: If we are missing any information please reach out on Discord to help us add any missing defines to the configuration._
 
 
-### Radio Protocols
+### Radio protocols
 
 Select the receiver wire protocol used. The most common are:
 
@@ -51,7 +51,7 @@ Select the receiver wire protocol used. The most common are:
 _Note: SPI based receivers (like `EXPRESSLRS` or `FRSKY SPI`) is configured in the target config as the required serial protocols are added during the build._
 
 
-### Telemetry Protocols
+### Telemetry protocols
 
 Select the telemetry protocol used. For CRSF or GHST protocols this is included by default to ease configuraton.
 
@@ -59,7 +59,7 @@ Note that ExpressLRS uses CRSF protocol.
 SPI configuration is done in the target.
 
 
-### Other Options
+### Other options
 
 | Option | Description |
 | :--- | :--- |
@@ -75,12 +75,12 @@ SPI configuration is done in the target.
 | VTX | Enable VTX |
 
 
-### Motor Protocol
+### Motor protocol
 
 Select ESC protocol being used. DShot is default.
 
 
-### Custom Defines
+### Custom defines
 
 You can add a custom define to bake a feature into the build which would not fit before:
 
@@ -94,7 +94,15 @@ You can add a custom define to bake a feature into the build which would not fit
 | GPS_PLUS_CODES | Use Open Location Code |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
 
-_Note: See also [hardware defines](https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-unified-targets)_
+## Cloud build errors or device missing
+
+As we covered 75% of the targets we can't find relevant information for some boards.
+When the necessary defines are missing in the target config please take the following steps.
+
+* In preparation you should know the output of the status command.
+* Check the build log.
+* Add the needed drivers using the `Custom Defines` field. See [list of hardware defines](https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-unified-targets)
+* Check our Discord Support Forum to get the config updated
 
 
 ## Local flashing
