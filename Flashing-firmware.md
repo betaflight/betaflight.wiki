@@ -48,6 +48,9 @@ Select the receiver wire protocol used. The most common are:
 | GHST | Ghost |
 | SBUS | FrSky or Futaba |
 
+_Note: SPI based receivers (like `EXPRESSLRS` or `FRSKY SPI`) is configured in the target config as the required serial protocols are added during the build._
+
+
 ### Telemetry Protocols
 
 Select the telemetry protocol used. For CRSF or GHST protocols this is included by default to ease configuraton.
@@ -79,7 +82,7 @@ Select ESC protocol being used. DShot is default.
 
 ### Custom Defines
 
-You can add a custom define to bake into the build:
+You can add a custom define to bake a feature into the build which would not fit before:
 
 | Define | Description |
 | :--- | :--- |
@@ -104,11 +107,13 @@ To flash local development firmware with optional custom configuration:
 
 ## Troubleshooting
 
-- Use a good quality data cable.
-- Try disconnecting all cables from your PC first, try rebooting, other ports, upgrade drivers.
+- Use a good quality data cable not a power cable.
+- USB hubs are sometimes needed in other cases they can cause issues.
+- Try disconnecting all cables from your PC first, try rebooting, other ports, upgrade system drivers. Remove other USB connections.
 - Try DFU mode (use boot button on FC while plugging in, use `Activate Boot Loader / DFU` button in setup tab or use `bl` command in CLI.
+- Sometimes peripherals on the flight controller such as receivers or GPS devices can hijack port communication requiring de-soldering.
 - Linux needs configuration to allow flashing.
-- MacOS or Windows does not need any drivers.
-- Try IRC Driver Fix or Zadig.
+- MacOS or Windows do not need any drivers.
+- If it still doesn't work try IRC Driver Fix or Zadig on Windows platform.
 
 
