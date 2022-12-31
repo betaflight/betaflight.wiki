@@ -40,8 +40,13 @@ _Note: If we are missing any information please reach out on Discord to help us 
 
 ### Radio Protocols
 
-Select the receiver protocol used. 
+Select the receiver wire protocol used. The most common are:
 
+| Protocol | Description |
+| :--- | :--- |
+| CRSF | TBS Crossfire or ExpressLRS|
+| GHST | Ghost |
+| SBUS | FrSky or Futaba |
 
 ### Telemetry Protocols
 
