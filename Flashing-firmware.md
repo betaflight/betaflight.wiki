@@ -101,7 +101,7 @@ When the necessary defines are missing in the target config please take the foll
 
 * In preparation you should know the output of the status command.
 * Check the build log.
-* Add the needed drivers using the `Custom Defines` field. See [list of hardware defines](https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-unified-targets)
+* Add the needed drivers using the `Custom Defines` field. See [list of hardware defines](https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-targets)
 * Check #cloud-build-issues on Discord to get the config updated.
 
 
