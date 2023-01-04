@@ -95,7 +95,7 @@ You can add a custom define to bake a feature into the build which would not fit
 | GPS_PLUS_CODES | Use Open Location Code |
 | LED_STRIP | Adds LED_STRIP support |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
-| SERVO | Add Servo support |
+| SERVOS | Add Servo support |
 
 ## Cloud build issues or device missing
 
