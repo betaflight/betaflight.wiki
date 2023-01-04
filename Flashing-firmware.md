@@ -91,8 +91,11 @@ You can add a custom define to bake a feature into the build which would not fit
 | EMFAT_AUTORUN | Adds FAT emulation for onboard flash or MSC |
 | EMFAT_ICON | Adds (Windows) icon for FAT Emulation |
 | ESCSERIAL_SIMONK | Adds support for SimonK ESC Firmware |
+| GPS | Adds GPS support |
 | GPS_PLUS_CODES | Use Open Location Code |
+| LED_STRIP | Adds LED_STRIP support |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
+| SERVO | Add Servo support |
 
 ## Cloud build issues or device missing
 
