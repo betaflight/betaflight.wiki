@@ -96,6 +96,7 @@ You can add a custom define to bake a feature into the build which would not fit
 | LED_STRIP | Adds LED_STRIP support |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
 | SERVOS | Add Servo support |
+| VARIO | Add Vario support |
 
 ## Cloud build issues or device missing
 
