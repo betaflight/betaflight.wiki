@@ -102,10 +102,9 @@ You can add a custom define to bake a feature into the build which would not fit
 As we covered 75% of the targets we can't find relevant information for some boards.
 When the necessary defines are missing in the target config please take the following steps.
 
-* In preparation you should know the output of the status command.
 * Check the build log.
 * Add the needed drivers using the `Custom Defines` field. See [list of hardware defines](https://github.com/betaflight/betaflight/blob/master/docs/Manufacturer%20Design%20Guidelines.md#42-definitions-for-targets)
-* Check #cloud-build-issues on Discord to get the config updated.
+* Check #cloud-build-issues on Discord to get the config updated. Use the **Submit Support Data** button in CLI after using cloud build to create an **support ID** so our team has all the relevant information needed to troubleshoot the issue.
 
 
 ## Local flashing
@@ -118,13 +117,13 @@ To flash local development firmware with optional custom configuration:
 
 ## Troubleshooting
 
-- Use a good quality data cable not a power cable.
-- USB hubs are sometimes needed in other cases they can cause issues.
-- Try disconnecting all cables from your PC first, try rebooting, other ports, upgrade system drivers. Remove other USB connections.
-- Try DFU mode (use boot button on FC while plugging in, use `Activate Boot Loader / DFU` button in setup tab or use `bl` command in CLI.
-- Sometimes peripherals on the flight controller such as receivers or GPS devices can hijack port communication requiring de-soldering.
-- Linux needs configuration to allow flashing.
-- MacOS or Windows do not need any drivers.
-- If it still doesn't work try IRC Driver Fix or Zadig on Windows platform.
+* Use a good quality data cable not a power cable.
+* USB hubs are sometimes needed in other cases they can cause issues.
+* Try disconnecting all cables from your PC first, try rebooting, other ports, upgrade system drivers. Remove other USB connections.
+* Try DFU mode (use boot button on FC while plugging in, use `Activate Boot Loader / DFU` button in setup tab or use `bl` command in CLI.
+* Sometimes peripherals on the flight controller such as receivers or GPS devices can hijack port communication requiring de-soldering.
+* Linux needs configuration to allow flashing.
+* MacOS or Windows do not need any drivers.
+* If it still doesn't work try IRC Driver Fix or Zadig on Windows platform.
 
 
