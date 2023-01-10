@@ -42,18 +42,18 @@ _Note: If we are missing any information please reach out on Discord to help us 
 
 Select the receiver wire protocol used. The most common are:
 
-| Protocol | Description |
+| Protocol | Receiver |
 | :--- | :--- |
-| CRSF | TBS Crossfire or ExpressLRS|
-| GHST | Ghost |
+| CRSF | TBS Crossfire or ExpressLRS |
+| GHST | Immersion RC Ghost |
 | SBUS | FrSky or Futaba |
 
-_Note: SPI based receivers (like `EXPRESSLRS` or `FRSKY SPI`) is configured in the target config as the required serial protocols are added during the build._
+For example EXPRESSLRS (SPI) receivers use CRSF protocol. FrSky (SPI) receivers uses SBUS or FPORT protocol depending on the receiver firmware used.
 
 
 ### Telemetry protocols
 
-Select the telemetry protocol used. For CRSF or GHST protocols this is included by default to ease configuraton.
+Select the telemetry protocol used. For CRSF, ELRS or GHST protocols this is included by default to ease configuraton.
 
 Note that ExpressLRS uses CRSF protocol.
 SPI configuration is done in the target.
@@ -63,13 +63,13 @@ SPI configuration is done in the target.
 
 | Option | Description |
 | :--- | :--- |
-| AKK (SA Fix) | SA patch for AKK hardware |
-| Flash | Enable blackbox |
+| AKK (SA Fix) | Smartaudio patch for AKK hardware |
+| Flash | Enable blackbox Flash Tools |
 | GPS | Enable GPS |
 | LED | Enable 32 LEDs |
 | LED64 | Enable 64 LEDs |
 | MAG | Enable magnetometer |
-| OSD | Enable OSD using MAX7456 |
+| OSD_SD | Enable SD OSD (onboard MAX7456 required) |
 | OSD_HD | Enable HD OSD |
 | PIN IO | Enable PINIO |
 | VTX | Enable VTX |
