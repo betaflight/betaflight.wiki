@@ -64,10 +64,11 @@ SPI configuration is done in the target.
 | Option | Description |
 | :--- | :--- |
 | AKK (SA Fix) | Smartaudio patch for AKK hardware |
-| Flash | Enable blackbox Flash Tools |
+| DASHBOARD | OSD Dashboard |
+| FLASH | Enable blackbox Flash Tools |
 | GPS | Enable GPS |
-| LED | Enable 32 LEDs |
-| LED64 | Enable 64 LEDs |
+| LED Strip | Enable 32 LEDs |
+| LED Strip 64 | Enable 64 LEDs |
 | MAG | Enable magnetometer |
 | OSD_SD | Enable SD OSD (onboard MAX7456 required) |
 | OSD_HD | Enable HD OSD |
@@ -87,11 +88,9 @@ You can add a custom define to bake a feature into the build which would not fit
 | Define | Description |
 | :--- | :--- |
 | BATTERY_CONTINUE | See [#11084](https://github.com/betaflight/betaflight/pull/11084) |
-| DASHBOARD | OSD Dashboard |
 | EMFAT_AUTORUN | Adds FAT emulation for onboard flash or MSC |
 | EMFAT_ICON | Adds (Windows) icon for FAT Emulation |
 | ESCSERIAL_SIMONK | Adds support for SimonK ESC Firmware |
-| GPS | Adds GPS support |
 | GPS_PLUS_CODES | Use Open Location Code |
 | LED_STRIP | Adds LED_STRIP support |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
