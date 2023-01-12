@@ -48,15 +48,14 @@ Select the receiver wire protocol used. The most common are:
 | GHST | Immersion RC Ghost |
 | SBUS | FrSky or Futaba |
 
-For example EXPRESSLRS (SPI) receivers use CRSF protocol. FrSky (SPI) receivers uses SBUS or FPORT protocol depending on the receiver firmware used.
+_Note: EXPRESSLRS (SPI) receivers use CRSF protocol. FrSky (SPI) receivers uses SBUS or FPORT protocol depending on the receiver firmware used._
 
 
 ### Telemetry protocols
 
 Select the telemetry protocol used. For CRSF, ELRS or GHST protocols this is included by default to ease configuraton.
 
-Note that ExpressLRS uses CRSF protocol.
-SPI configuration is done in the target.
+_Note: ExpressLRS uses CRSF protocol. SPI configuration is done in the target._
 
 
 ### Other options
@@ -88,11 +87,15 @@ You can add a custom define to bake a feature into the build which would not fit
 | Define | Description |
 | :--- | :--- |
 | BATTERY_CONTINUE | See [#11084](https://github.com/betaflight/betaflight/pull/11084) |
+| CAMERA_CONTROL | Adds Camera Control |
 | EMFAT_AUTORUN | Adds FAT emulation for onboard flash or MSC |
 | EMFAT_ICON | Adds (Windows) icon for FAT Emulation |
 | ESCSERIAL_SIMONK | Adds support for SimonK ESC Firmware |
+| FRSKYOSD | Adds FrSky OSD support |
 | GPS_PLUS_CODES | Use Open Location Code |
+| LAUNCH_CONTROL | Adds Launch Control |
 | LED_STRIP | Adds LED_STRIP support |
+| PERSISTANT_STATS | Adds persistant Stats support |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
 | SERVOS | Add Servo support |
 
