@@ -94,7 +94,6 @@ You can add a custom define to bake a feature into the build which would not fit
 | FRSKYOSD | Adds FrSky OSD support |
 | GPS_PLUS_CODES | Use Open Location Code |
 | LAUNCH_CONTROL | Adds Launch Control |
-| LED_STRIP | Adds LED_STRIP support |
 | PERSISTANT_STATS | Adds persistant Stats support |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
 | SERVOS | Add Servo support |
