@@ -86,6 +86,7 @@ You can add a custom define to bake a feature into the build which would not fit
 
 | Define | Description |
 | :--- | :--- |
+| ACRO TRAINER | Adds Acro Trainer support |
 | BATTERY_CONTINUE | See [#11084](https://github.com/betaflight/betaflight/pull/11084) |
 | CAMERA_CONTROL | Adds Camera Control |
 | EMFAT_AUTORUN | Adds FAT emulation for onboard flash or MSC |
@@ -97,6 +98,7 @@ You can add a custom define to bake a feature into the build which would not fit
 | PERSISTANT_STATS | Adds persistant Stats support |
 | SERIAL_4WAY_SK_BOOTLOADER | Allow flashing APD / BlHeli ESC using serial 4way |
 | SERVOS | Add Servo support |
+| VARIO | Add Vario support |
 
 ## Cloud build issues or device missing
 
