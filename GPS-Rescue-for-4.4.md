@@ -277,20 +277,19 @@ Switch initiated GPS rescue may be helpful when FPV video is lost.  The quad sho
 
 ## GPS_RESCUE_ALLOW_ARMING_WITHOUT_FIX
 
-This is an option which allows arming without a Home fix when GPS Rescue is set as the failsafe method.  Note that at present arming is permitted if a GPS position value has been received for 5 satellites.  As mentioned previously, this does not necessarily mean that the home point has been set.
+When GPS Rescue is enabled, arming is not permitted unless there is a GPS position fix and we have at least the required minimum number of satellites, set by `gps_rescue_min_sats`.  This check can be bypassed by enabling `allow_arming_without_fix`.
 
-When arming is permitted without a fix:
-- If the machine never got a fix from 5 satellites, and a rescue is initiated, the craft will be disarm within 10s and will crash.  You don't want that.
-- If the machine gets a fix, it may well be imprecise, leading to a return to an incorrect location or a crash-landing.
+When arming is permitted without a fix, and the machine is armed without a Home Point being set, and a GPS rescue is initiated, the craft will go into 'do nothing' mode (slow descent with landing detection enabled) for 20s then disarm.  This will happen both for true RC Link loss failsafe, and for switch-initiated failsafe tests.  It will not fly home under any circumstances, because it has no clue where home is.  The 'do nothing' period of 20s exists only to give the pilot time to undo the switch if they realise that the quad is not going to return.
 
 Never allow arming without a home point fix if you want GPS Rescue to get you home!
-This option is intended only for testing purposes.
+
+This option exists only for testing purposes.
 
 ## DEBUGS
 
-There are 4 debugs for GPS Rescue, of which the `GPS_RESCUE_TRACKING` debug gives a good overview of set vs achieved altitude and velocity.
+There are 4 debugs for GPS Rescue, of which the `GPS_RESCUE_TRACKING` debug gives a good overview of set vs achieved altitude and velocity.  When checking out the altitude PIDs, use the `GPS_RESCUE_THROTTLE` debug, and for velocity home (pitch control) PIDs, use the `GPS_RESCUE_VELOCITY` debug.  The `GPS_RESCUE_HEADING` debug is useful for checking heading related information, and can be used to compare GPS headings to magnetometer headings.  Compass/Mag headings are always logged whenever a Mag is active.
 
-Heading information is always logged.  Compass accuracy can be tested by enabling it, disabling GPS and accelerometer, making a log, and checking the heading info.  There is no dedicated compass debug.
+All the GPS configuration settings are included in the Blackbox Log Header.  
 
 | Name | Debug0 | Debug1 | Debug2 | Debug3 |
 | ---- | ------ | ------ | ------ | ------ |
