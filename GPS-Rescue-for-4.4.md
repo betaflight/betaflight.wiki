@@ -1,15 +1,16 @@
-Betaflight 4.4 brings improvements in the altitude, velocity, flightpath accuracy and landing behaviour of the GPS Rescue code, and includes many error handling changes.
+Betaflight 4.4 brings huge improvements in the altitude, velocity, flightpath accuracy and landing behaviour of the GPS Rescue code.  The Sanity Checks that monitor the status of the Rescue are less likely to disarm the quad or falsely declare a failure of the rescue.
 
 ## About GPS Rescue
 
 GPS Rescue is an advanced safety feature that can autonomously fly the craft home, after loss of the RC or video link, until it is close enough to re-gain control. It can also land and disarm with reasonable precision.
 
 When activated, the craft should, sequentially:
-- enable level mode and climb to a defined altitude, at a configurable rate, 
+- enable level mode and climb to a user-configured altitude, at a configurable rate, 
 - rotate at 180 deg/s until pointing towards home, 
-- pitch forward and fly towards home at a user-configurable speed,
-- when close enough, descend at a configurable rate,
-- reduce forward velocity as it approaches home
+- pitch forward and fly towards home at a user-configurable speed (note: the nose of the quad will jump up and down in pitch during the rescue in order to keep the forward speed accurately controlled),
+- correct the attitude of the quad to keep it pointing to home if it drifts off-course due to wind, and will mix in some roll to minimise lateral drift
+- when at a user-defined distance from home, start to descend at a configurable rate,
+- reduce forward velocity as it approaches home, and reduce descent rate as it approaches ground
 - enable impact detection when below the set landing altitude
 - automatically disarm on touching down
 
@@ -23,22 +24,23 @@ Typical applications include
 
 Only use the CLI to make changes!  The 4.3 Configurator is not aware of the changes to the GPS Rescue control parameters!
 
-You must test GPS Rescue, first with a switch, very carefully before relying on it.  
+You must test GPS Rescue, very carefully before relying on it. Initial testing should be done at close range, with defaults, over soft grass.
 
 If a switch-induced Rescue test has a problem, or seems to do nothing, DO NOT DISARM IN PANIC!  Undo the Rescue switch promptly and you'll get full control back.
 
 Even if you do everything right, GPS Rescue may not bring the craft home.
 
-Level mode must be configured and the craft must hover steady and level.
+Level mode must be calibrated to provide a stable hover, and the throttle value required for a stable hover should be set as the GPS Rescue Hover throttle value.
 
-3D mode is not supported, there will be no rescue if the quad is in 3D mode.
+3D mode is not supported, there will be no rescue if the quad is in 3D mode at the time of the failsafe.
 
 **Remember:  During a real failsafe, the sticks MUST be wobbled by more than 30%, after the link is restored (and after FPV video is restored), to regain control over the quad.**  Otherwise it will fly all the way home and land.  Stick wobbling is not required during a switch induced rescue; control is immediately returned once the switch is reset.
 
 
 ## Known issues
 
-- **Heading** may be wrong, right at the start.  Check the arrow in the OSD!  Sometimes it takes several seconds to point directly to home.  Make sure to do some clean, medium speed forward flight time for the IMU to correctly determine the heading of the quad from the GPS data.  - **Do not enable the Compass** _unless_ it has been properly calibrated and the data confirmed, by logging, to be useful and accurate.
+- **Heading** may be wrong, right at the start.  Check the arrow in the OSD!  Sometimes it takes several seconds to point directly to home.  Do not immediately yaw heavily or rotate the quad a great deal on arming or immediately after takeoff.  Be 100% sure you have a valid Home Point before takeoff.  Do a clean, straight, medium speed forward flight directly away from home, soon after takeoff.  This helps the IMU correctly determine the heading of the quad from the GPS data, and lets you that the Home Arrow is pointing the right way.
+- **Do not enable the Compass** _unless_ it has been properly calibrated and the data confirmed, by logging, to be useful and accurate.
 - **Use UBlox**.  GPS units configured to use NMEA often update only once per second, or even slower.  This makes GPS Rescue very jerky, and almost unusuable. It's better to use UBlox, which by default return data regularly at 5 times a second.
 - **SBAS** mode may cause problems with reliable GPS data, and may not function in some regions; if so, try setting SBAS mode off.
 - **Steps** in flight are normal, and due to the large time intervals between GPS data points.
@@ -46,13 +48,15 @@ Level mode must be configured and the craft must hover steady and level.
 ## Hardware requirements
 
 - A properly trimmed accelerometer and known hover throttle values
+
 - A working GPS module.  Modern UBlox units work well.  Check that they support Ublox, 10hz updates, and that they have a backup battery, so that it will regain satellites during repeated power cycles much more quickly.  
 - `set GPS_PROVIDER = GPS_UBLOX` enables `UBLOX` mode.  This is recommended and is now the default.
-- if the GPS doesn't support `UBLOX`, try `NMEA`, but we don't get good results with NMEA because it often updates very slowly, and may cause erratic flight behaviour or rescue failure.
+- if the GPS doesn't support `UBLOX`, try `NMEA`.  Some, but not all, NMEA-only units will provide 10Hz data updates, and can work really well. NMEA at 1Hz makes it very difficult for the quad to fly home; it will jerk and jump every second, with very erratic rescue flight behaviour.
+- test the accuracy of your GPS by watching it in Configurator while stable on a desk outdoors.  Zoom in on the map and see how the position moves around, especially if the quad is put on an angle and some satellites are lost.  Note that altitude estimation is quite unstable.  It can take a long time for the GPS to really settle down.
 
-- If a Baro is present, it will improve IMU altitude estimations significantly.  We recommend enabling Baro by default.  
+- If a Baro is present, enabling it will improve IMU altitude estimations significantly.  We recommend enabling Baro by default, especially for short flights (eg up to 10-15min).  Usually this results in better altitude control and more reliable landings.  Whether or not Baro is helpful is readily seen by doing some LOS rescues at low altitude over flat ground.  For longer flights, and some Baro installations, Baro drift can be more of a problem than GPS drift.  Hence do some testing with it on or off and then set your Baro trust value appropriately for the kind of flying you intend to do.
 
-- If a Compass (mag, or magnetometer) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Compasses must be positioned well away from magnetic fields, including those from current flowing through wires.  This is very difficult on small machines. Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.  On most small drones it is too noisy to be useful.  
+- If a Compass (mag, or magnetometer) is available, and if it has been properly calibrated, and the data is noise free, it may improve heading estimation.  Compasses must be positioned well away from magnetic fields, including those from current flowing through wires.  This is very difficult even on a 7" setup. Using an incorrectly calibrated or noisy compass will adversely affect the rescue.  Be sure to log your compass data and check that it is accurate and clean before enabling it.  In most 5" or smaller drones, Mag is too noisy to be useful.  
 
 ## GPS hardware
 
@@ -68,21 +72,21 @@ A magnetometer is useful only if the GPS unit can be mounted well away from any 
 
 ## Important notes:
 
-- **Do a LOT of GPS Rescue tests with switch initiation at close range over soft grass!**  Then do them with true failsafe also up close!
+- **Do a LOT of GPS Rescue tests with switch initiation at close range over soft grass!**  Then do them with true failsafe, by turning the radio off, and do these tests initially up close!  Before doing radio-off tests, ensure that your radio link can re-establish itself if the radio is power-cycled when GPS Rescue is not enabled.  Otherwise it can't re-establish when it needs to.  
 
-- **Remember to set the GPS Rescue Hover throttle value accurately!**   The correct value makes the quad hover, or very slowly descend, while in level mode with the heaviest battery you plan to use.  The best value can be estimated by setting Failsafe Stage 1 to Level mode, and then set the throttle value to a value that gets it to climb while in stage 1.
+- **Remember to set the GPS Rescue Hover throttle value accurately!**   The correct value makes the quad hover, or very slowly descend, while in level mode with the heaviest battery you plan to use.  The best value can be estimated by setting Failsafe Stage 1 to Level mode, and then set the throttle value to a value that gets it to climb while in stage 1.  The GPS Hover value is the value that the quad will first apply to throttle on signal loss.  If too low, it will tend to drop at that point; if too high, it will climb.  It is better to 'err on the high side'; climbing too fast is usually less of a problem, than dropping like a stone, when you have signal loss.
 
-- **Remember to set the Stage 1 throttle value manually to a hover value!**   (See below).  When entering a true RF loss failsafe, the quad will use the Stage 1 settings for throttle during the Stage 1 period while hoping to recover signal.  If the Stage 1 throttle channel value is set to 'Auto' you will immediately fall from the sky.  Set it to a hover value so that it won't do anything bad before starting the rescue.
+- **Also remember to set the Stage 1 throttle value manually to a hover value!**   (See below).  When entering a true RF loss failsafe, the quad will use the Stage 1 settings for throttle during the Stage 1 period while hoping to recover signal.  If the Stage 1 throttle channel value is set to 'Auto' you will immediately fall from the sky.  Set it to a hover value so that it won't do anything bad before starting the rescue.
 
 - **Always ensure that level mode hovers flat and true before taking off**.  If the quad drifts sideways during return, it's usually because the accelerometer has a roll offset.
 
-- **When adding a GPS module and setting it up, it should always be checked functionally, outdoors, with a laptop and an internet connection.**  Find out how long it takes to acquire the satellites, how many satellites are found at your location, and whether enabling Galileo with `set GPS_UBLOX_USE_GALILEO = ON` improves the number of satellites found.  Check how long it takes for the altitude reading to stabilise after the sat count stabilises.  
+- **When adding a GPS module and setting it up, it should always be checked functionally, outdoors, with a laptop and an internet connection.**  You can visualise X-Y drift on the map in Configurator (zoom in) and altitude drift is shown numerically.  Find out how long it takes to acquire the satellites, how many satellites are found at your location, and whether enabling Galileo with `set GPS_UBLOX_USE_GALILEO = ON` improves the number of satellites found or the quality of the position lock.  Check how long it takes for the altitude reading to stabilise after the sat count stabilises.  
 
 - **Before takeoff, always ensure the GPS unit returns solid position readings**.  At least 8 satellites are needed to arm.  10 is preferable, as seen in the OSD.  Then wait another 30-60s before arming while watching altitude estimate.  It should stabilise before takeoff.  Do not rely on the blue light on the OSD.  It will flash on a position lock, but that is not the same as having a home lock.
 
-- **Ensure you have a Home Lock before trying to return**.  After arming, make sure the OSD shows the home icon, distance to home, and the home arrow points to home.  Optionally, displaying the `osd_gps_sats_show_hdop` value in the OSD gets close to, or below, 1.0, is a good indicator of a solid fix (thanks @zzyzx).
+- **Ensure you have a Home Lock before takeoff, and that the Home Arrow points to Home!**.  After arming, make sure the OSD shows the home icon, distance to home, and the home arrow points to home.  Optionally, display the `osd_gps_sats_show_hdop` value in the OSD; if this gets close to, or below, 1.0, it's a good indicator of a solid fix (thanks @zzyzx).
 
-- **At the start of a mission-critical flight, confirm normal GPS Rescue behaviour a by doing a close-range test rescue with a switch**.  You can enter and leave GPS Rescue with a switch with immediate effect.  This makes field checking easy.
+- **At the start of a mission-critical flight, confirm normal GPS Rescue behaviour a by doing a close-range test rescue with a switch**.  Once you know that it turns and points to home, revert the test switch.  You can enter and leave GPS Rescue with a switch with immediate effect anytime.  This makes field checking easy.
 
 - **Think carefully about the `GPS_SET_HOME_POINT_ONCE` option**. Resetting the home point on every new arm is OK for testing and normal use.  Each time you arm, your home position is updated.  The home position accuracy improves over time, so you're sure to get the best home position estimate when you finally do take off.  The downside is that if you disarm during the flight, GPS rescue will take you back to that  new arm point, not to home.  If your craft disarms in a bad spot, even if you get signal back, it will will never fly home.  In contrast, if you choose to only set the home position once, at first arm, it's important to not arm until you are sure you have a solid home position estimate.  Be patient when using the first arm only method.
 
@@ -90,9 +94,9 @@ A magnetometer is useful only if the GPS unit can be mounted well away from any 
  
 - **Hold last values**: Configure stage 1 to hold all current channel values, including holding throttle, on signal loss.  A transient dropout of less than Stage 1 duration will let the craft keep flying straight, or at whatever values it had just before the signal loss.  For long-range cruising this keeps the flight smooth during brief dropouts.  The pilot must monitor the Rx link in the OSD or they may not realise they getting dropouts.  
 
-- **Enable Level mode, hover and centre the sticks**: Probably the safer option.  We enable Level Mode on an aux channel, centre pitch, roll and yaw values, and set throttle to a value that will make the quad climb.  This will provide the cleanest initiation of the Rescue process. 
+- **Manually enable Level (Angle) mode, set throttle to climb a bit, and centre the sticks**: Probably the safer option.  This will provide the cleanest initiation of the Rescue process. 
 
-- Without a compass, the quad 'learns' the heading of the quad to the direction of travel over ground from data provided by the GPS.  **The craft must be travelling at least 2m/s, in clean forward flight, for at least several seconds, for its attitude to be correctly adjusted by the GPS data.**  It's important fly straight and at least this fast before testing GPS Rescue at close range, or the IMU may be confused about the direction home.  The default GPS_RESCUE_GROUND_SPEED value is 5m/s, and cannot be set under 2.5m/s, so that the quad can return update the IMU heading during the rescue.  The arrow in the OSD should be pointing to home, and the altitude and distance should be about right.  
+- NOTE: without a compass, the quad 'learns' the heading of the quad from the direction of travel over ground from data provided by the GPS.  **The craft must be travelling at least 2m/s, in clean nose-forward flight, for at least several seconds, for its attitude to be correctly set by the GPS data.**  Try to fly dead-straight and without side-wind, so that no roll correction is needed when the course over ground matches simple pitch-only flight-path of the quad. It's important fly straight and at least 2m/s before testing GPS Rescue at close range, or the IMU may be confused about the direction home.  Check the Home Arrow before initiating the rescue. The default GPS_RESCUE_GROUND_SPEED value is 5m/s, and cannot be set under 2.5m/s, so that the quad will update the IMU heading during the rescue, even if the initial heading is incorrect, but may fly quite fast in the wrong direction beforehand.  Hence it is really important to validate the Home Arrow early in the flight.  The arrow in the OSD should be pointing to home, and the altitude and distance should be about right, soon after takeoff.  
 
 - **The GPS Rescue 'mode' switch will immediately initiate GPS Rescue when activated**.  This can be used as an 'emergency' rescue for loss of FPV signal or for disorientation when flying LOS.  If a failsafe switch is configured, a similar outcome can be achieved by setting the switch mode to immediately action Stage 2.  There will be only a short delay before the quad should level out and climb, but its momentum will keep it moving as it was for at least a few seconds, so don't expect miracles.
 
@@ -122,17 +126,17 @@ Notes:
 - During `DESCEND` phase, the craft tries to stay on the edge of a cylinder that is 2m away from the estimated landing point.  It will point towards home while attempting to stay 2m out.  The 2m distance is intended to minimise the risk of overshooting home, which then requires a 180 degree turn.  In windy situations the craft will typically descend on the down-wind side of the 2m cylinder, and may sit on an equilibrium point further than 2m out.
 - During landing mode, the quad can rotate, and will pitch forward and backward to try to land 2m out from the home point.  If the GPS has drifted, the final distance to home and direction to home indicate where the GPS thinks 'home' is at the time of landing.
 - Auto-Disarm is triggered by the accelerometer spike associated with touch-down with the ground.  The threshold is not user-adjustable.  It is only active after the altitude falls below the `GPS_RESCUE_LANDING_ALT` value in `DESCEND` mode.  If the altitude has drifted high, so that the craft hits the ground but the GPS thinks it is still high in the sky, it will not disarm on impact.  If that happens, the landing sanity check should disarm the craft after about 10s (if the pilot has not done so).
-- A `DO_NOTHING` phase, which is a flat hover with a 10s limit, is sometimes applied in switch induced rescues that experience a fatal sanity check error, to give time for the pilot to reverse the switch rather than immediately disarming.  Should a pilot notice a failure to follow the above sequence during a stick induced Rescue, they should immediately recover control to avoid the disarm.
+- A `DO_NOTHING` phase, which is flat Level Mode with throttle 100 steps below the GPS Rescue hover throttle value, with a 20s limit, is applied in switch induced rescues that experience a fatal sanity check error, to give time for the pilot to reverse the switch rather than immediately disarming.  Should a pilot notice a failure to follow the above sequence during a stick induced Rescue, they should immediately recover control, by reversing the switch, to avoid the disarm that will otherwise occur.
 
-## Altitude configuration
+## Altitude control options
 
-The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_RETURN_ALT` and `GPS_RESCUE_INITIAL_CLIMB` values, determine the target altitude for the flight home, as follows:
+The `GPS_RESCUE_ALT_MODE` setting, in association with the `GPS_RESCUE_RETURN_ALT` and `GPS_RESCUE_INITIAL_CLIMB` values, determine the target altitude for the flight home, as follows:
 
 | GPS_RESCUE_ALT_MODE | Notes |
 | --- | ----------- |
 | `MAX_ALT` | The default.  Craft will climb to the highest altitude previously attained since arming, plus the `GPS_RESCUE_INITAL_CLIMB` height, in metres. Useful when the pilot climbs over the highest objects in the flight path before risking the failsafe. |  
-| `FIXED_ALT` | Craft will return at the exact height configured by the `GPS_RESCUE_RETURN_ALT` value in metres. Useful if flying low around trees or buildings, when set to a known height that will clear them. |
-| `CURRENT_ALT` | Craft will climb `GPS_RESCUE_INITAL_CLIMB` higher than the altitude when the rescue starts. Useful for testing or in an emergency 'panic' switch application.|
+| `FIXED_ALT` | Craft will return at the exact height above Home Point as configured by the `GPS_RESCUE_RETURN_ALT` value in metres. If flying low, around trees or buildings, `FIXED_ALT` can be set to a known height that will clear them. |
+| `CURRENT_ALT` | Craft will climb `GPS_RESCUE_INITAL_CLIMB` higher than the current altitude at the time the rescue starts. Useful for testing or for emergency 'panic' switch applications.|
 
 
 ## Settings
@@ -152,8 +156,8 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_RETURN_ALT` and `GPS_RESC
 | `GPS_RESCUE_LANDING_ALT` | The altitude above take-off point when auto-disarming is activated during descent, in metres. |
 | `GPS_RESCUE_THROTTLE_MIN` | The lowest throttle value that can be applied by the GPS Rescue code.  This usually does not require any modification.  | 
 | `GPS_RESCUE_THROTTLE_MAX` | The highest throttle value that can be applied by the GPS Rescue code.  This is unlikely to need increasing unless the quad is very heavy.  | 
-| `GPS_RESCUE_THROTTLE_HOVER ` | The hover throttle value that approximates the value required during the fly home phase, or will result in a steady slow climb in level mode.  This is the basic throttle value about which the throttle PIDs vary throttle (within limits).  It is important to set this value correctly, to ensure that the craft climbs when first initiating a rescue. |
-| `GPS_RESCUE_SANITY_CHECKS` | See the Sanity checks section |
+| `GPS_RESCUE_THROTTLE_HOVER ` | **Important** The hover throttle value that approximates the value required during the fly home phase, or will result in a steady slow climb in level mode.  This is the basic throttle value about which the throttle PIDs vary throttle (within limits).  It is important to set this value correctly, to ensure that the craft climbs, rather than drops, right at the start of a rescue, and descends in 'DO NOTHING' mode. |
+| `GPS_RESCUE_SANITY_CHECKS` | Sets what happens if the Rescue fails.  See the Sanity checks section |
 | `GPS_RESCUE_USE_MAG` | Use magmetometer (compass) data to improve heading accuracy.  Do not enable this unless the mag is calibrated and a log shows high-quality noise free compass data.  | 
 | `GPS_RESCUE_ALLOW_ARMING_WITHOUT_FIX` | Option that permits arming without a home fix (never do this, see below) |
 | `GPS_RESCUE_MIN_SATS` | Value 5 - 50. The number of satellites required, as well as a 3D fix, for the Home point to be set, and to permit arming when GPS Rescue is configured. Setting this to lower values risks poor GPS control. Default is 8 and with less than 5 we have no 3D fix and cannot control altitude from GPS alone.  With a Baro this could be set to 5, since Baro can provide altitude with only a 2D GPS fix, but this possibility has not been tested. |
@@ -215,7 +219,7 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_RETURN_ALT` and `GPS_RESC
 | Goes in wrong direction on initiation | Didn't fly forward at > 2m/s long enough for IMU to calibrate to GPS |
 | Goes in wrong direction on initiation | Random unknown longstanding bug causing incorrect IMU heading value |
 | Goes in wrong direction on initiation | Mag is used but is reporting bad information |
-| Pitch wobbles up/down quickly during return | Pitch P and D are too high |
+| Pitch wobbles up/down quickly during return | Normally present; Pitch P and D may be too high |
 | Pitch wobbles up/down slowly return | Pitch P and D are too low, or pitch I is too high |
 | Overshoots target on landing | Pitch I is too high, descent too fast or short |
 | Yaw wobbles left/right all the time | Yaw P too high (unusual) |
@@ -227,6 +231,7 @@ The `GPS_RESCUE_ALT_MODE` setting, and the `GPS_RESCUE_RETURN_ALT` and `GPS_RESC
 
 Sanity checks monitor the rescue.  They do this for both switch-induced, and real loss, GPS Rescues.  They are last ditch responses to a failure of the rescue process.  They validate that:
 
+- the Rescue system has a Home Point to aim at
 - the craft is outside the minimum distance at the start of the rescue
 - satellite count is OK at the start of the rescue
 - the satellite count stays OK during the rescue
@@ -234,18 +239,18 @@ Sanity checks monitor the rescue.  They do this for both switch-induced, and rea
 - during the `FLY_HOME` phase, that velocity to home is at least half the set velocity during the fly home phase
 - during the `LANDING` phase and descent phase, that the descent rate is at least half the set descent rate (not stuck in a tree)
 
-When a sanity check fails, the craft cannot complete the rescue successfully.  It either has no idea where to go, or is already going in the wrong direction, or is stuck.  After some reasonable time, the craft should be disarmed so that it will fall without travelling too far or climbing too high, or not flatten the battery or burn the motors.  If not stuck, it will fall without the levelling mode and motors active, to avoid injury to people or property below.
+When a sanity check fails, it means that the craft cannot complete the rescue successfully.  It either has no idea where to go, or is already going in the wrong direction, or is stuck in a tree or something.  After some reasonable time, the craft should be disarmed so that it will fall without travelling much further, climbing too high, flattening the battery or burning the motors.  Each possible failure has a 'grace period' before the quad will disarm. 
 
 Sanity checks do not cover every failure possibility.  There is no check on absolute altitude during the fly home phase, for example. If sanity checks are too aggressive, they can cause false or premature termination of the rescue, leading to an unnecessary disarm and crash.  It is very difficult to find the right balance.
 
 Note that 'performance based' sanity checks rely on GPS data.  False or erratic data may not only send the craft the wrong way (without us having any way of knowing), it may also falsely trigger a sanity check, or may prevent sanity checks from identifying a true failure.
 
-A sanity check failure due to signal loss will inevitably be a disarm the craft, to prevent indefinite flyaways.  For switch-induced failsafe, sanity checks have an extra delay period, to allow the pilot time to reverse the switch.
+A sanity check failure due to GPS signal loss will inevitably be a disarm the craft, to prevent indefinite flyaways.  For switch-induced failsafe, sanity checks have an extra delay period, to allow the pilot time to reverse the switch.
 
 There are three sanity check modes:
-- `RESCUE_SANITY_ON` - this gives the strongest sanity check behaviour, and does the same thing if the rescue was stick initiated or due to real signal loss 
-- `RESCUE_SANITY_FS_ONLY`- this is the default mode, giving strong sanity check behaviour for true RC link loss, but additional time to reverse the switch for switch-induced failsafe.
-- `RESCUE_SANITY_OFF` - this is intended for testing only.  It does not not really turn "all checks off" anymore.  The quad will still disarm, but after an extra delay period. 
+- `RESCUE_SANITY_ON` - this gives the strongest sanity check behaviour, with immediate disarm for hard errors like loss of GPS communication, flyaway, low sat count, and no home point on initiating the rescue.  These responses will be the same whether the rescue is 'real' or if it was initiated by a switch.
+- `RESCUE_SANITY_FS_ONLY`- this is the default mode, giving strong sanity check behaviour for true RC link loss, but additional time to reverse the switch for switch-induced failsafe.  For example, the quad will enter "Do Nothing" mode for 20s if a rescue is initiated by switch and there is no Home Point.
+- `RESCUE_SANITY_OFF` - this is intended for testing only.  When in this mode, the quad will immediately disarm only if arming without a Home Fix was permitted, there is no Home Fix, and there is a hard (Rx Link Lost) failsafe.  In all other cases a failed sanity check results in "Do Nothing" mode for 20s and then a disarm.  For safety reasons - to prevent indefinite flyaways - it does not not turn "all sanity checks off" anymore.  
 
 For sanity checks with a time element, we use a cumulative up/down counter.  Starting from zero, the counter increases by 1 every second the value is 'bad', and decreases by 1 every second it is 'good'.  Once the accumulator reaches the sanity check time-out, the sanity check fails.
 
@@ -272,7 +277,7 @@ Switch initiated GPS rescue may be helpful when FPV video is lost.  The quad sho
 
 ## GPS_RESCUE_ALLOW_ARMING_WITHOUT_FIX
 
-This is an option which allows arming without a satellite fix when GPS Rescue is set as the failsafe method.  Note that at present arming is permitted a GPS position value has been received for 5 satellites.  As mentioned previously, this does not mean that the home point has been identified with adequate precision.
+This is an option which allows arming without a Home fix when GPS Rescue is set as the failsafe method.  Note that at present arming is permitted if a GPS position value has been received for 5 satellites.  As mentioned previously, this does not necessarily mean that the home point has been set.
 
 When arming is permitted without a fix:
 - If the machine never got a fix from 5 satellites, and a rescue is initiated, the craft will be disarm within 10s and will crash.  You don't want that.
